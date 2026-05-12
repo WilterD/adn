@@ -1,0 +1,884 @@
+\documentclass[12pt,a4paper,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{makeidx}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\leftmark}
+\fancyhead[LO]{\rightmark}
+
+\graphicspath{{./images/}}
+
+\definecolor{green}{RGB}{0,217,165}
+\definecolor{blue}{RGB}{59,130,246}
+\definecolor{purple}{RGB}{168,85,247}
+\definecolor{red}{RGB}{239,68,68}
+\definecolor{cyan}{RGB}{6,182,212}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=cyan,
+    urlcolor=cyan,
+    pdftitle={GeneMatrix - Manual de Usuario},
+    pdfauthor={Rodolfo Nieves},
+}
+
+\makeindex
+
+\begin{document}
+
+% Página de título
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\LARGE\bfseries GeneMatrix\par}
+\vspace{1cm}
+{\Large\textbf{Plataforma Avanzada de Análisis Genómico}\par}
+\vspace{2cm}
+{\large con Análisis Espectral\par}
+\vspace{1cm}
+{\large\itshape Algoritmo de Nieves\par}
+\vspace{3cm}
+
+{\large\bfseries Manual de Usuario\par}
+\vspace{2cm}
+
+{\large Versión 1.0.0\par}
+\vspace{1cm}
+{\large T2T-CHM13v2.0 Reference Genome\par}
+
+\vfill
+{\large Rodolfo Nieves\par}
+{\large Mayo 2026\par}
+
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\frontmatter
+\chapter{Prefacio}
+Este manual describe exhaustivamente el uso de la plataforma GeneMatrix, una herramienta avanzada para el análisis genómico mediante técnicas de análisis espectral.
+
+\mainmatter
+
+% ============================================
+% CAPÍTULO 1: INTRODUCCIÓN
+% ============================================
+\chapter{Introducción}
+
+\section{¿Qué es GeneMatrix?}
+GeneMatrix es una plataforma de análisis genómico de última generación que combina algoritmos de comparación espectral con herramientas tradicionales de bioinformática. El sistema implementa el \textbf{Algoritmo de Análisis Espectral de Nieves} para la comparación de secuencias de ADN.
+
+\subsection{Características Principales}
+\begin{itemize}
+    \item \textbf{Análisis Espectral}: Implementación del algoritmo GHEDN con grafos completos K$_m$
+    \item \textbf{Comparación de Secuencias}: Detección de regiones divergentes entre secuencias
+    \item \textbf{Detección de Variantes}: SNVs, indels, CNVs
+    \item \textbf{Enriquecimiento de Vías}: KEGG, Gene Ontology, fenotipos
+    \item \textbf{Generación de Hipótesis}: Análisis automatizado de resultados
+    \item \textbf{Integración con NCBI}: Acceso directo a bases de datos genómicas
+\end{itemize}
+
+\section{Arquitectura del Sistema}
+GeneMatrix está compuesto por dos módulos principales:
+
+\subsection{Backend (API REST)}
+Construido con FastAPI, provee servicios de:
+\begin{itemize}
+    \item Autenticación de usuarios (JWT)
+    \item Gestión de secuencias y análisis
+    \item Algoritmo de análisis espectral
+    \item Integración con bases de datos externas
+\end{itemize}
+
+\subsection{Frontend (Interfaz Web)}
+Aplicación web progresiva con:
+\begin{itemize}
+    \item Dashboard de control
+    \item Editor de secuencias
+    \item Visualizador de resultados
+    \item Gestión de análisis
+\end{itemize}
+
+\section{Requisitos del Sistema}
+\subsection{Requisitos de Software}
+\begin{itemize}
+    \item Python 3.12+
+    \item Navegador web moderno (Chrome, Firefox, Safari, Edge)
+    \item Servidor de backend (uvicorn)
+\end{itemize}
+
+\subsection{Requisitos de Hardware}
+\begin{itemize}
+    \item Procesador: 4+ núcleos
+    \item Memoria RAM: 8GB mínimo (16GB recomendado)
+    \item Almacenamiento: 10GB para datos de referencia
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 2: INSTALACIÓN Y CONFIGURACIÓN
+% ============================================
+\chapter{Instalación y Configuración}
+
+\section{Instalación del Backend}
+
+\subsection{Requisitos Previos}
+\begin{lstlisting}[language=bash]
+# Instalar Python 3.12 o superior
+python3 --version
+
+# Crear entorno virtual (recomendado)
+python3 -m venv venv
+source venv/bin/activate  # Linux/Mac
+# venv\Scripts\activate   # Windows
+\end{lstlisting}
+
+\subsection{Instalación de Dependencias}
+\begin{lstlisting}[language=bash]
+# Clonar o acceder al directorio del proyecto
+cd genematrix/backend
+
+# Instalar dependencias
+pip install -r requirements.txt
+
+# Dependencias principales:
+# - fastapi>=0.109.0
+# - uvicorn[standard]>=0.27.0
+# - pydantic>=2.6.0
+# - numpy>=1.26.0
+# - biopython>=1.83
+\end{lstlisting}
+
+\subsection{Configuración}
+El archivo \texttt{.env} configura las variables de entorno:
+\begin{lstlisting}[language=bash]
+# Configuración de seguridad
+SECRET_KEY=your-secret-key-change-in-production
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=10080  # 7 dias
+
+# Configuración de base de datos
+DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/genematrix
+MONGO_URL=mongodb://localhost:27017
+REDIS_URL=redis://localhost:6379
+
+# Configuración del genoma de referencia
+REFERENCE_GENOME_PATH=/opt/lampp/htdocs/adn/ncbi_dataset/data
+REFERENCE_GENOME_NAME=T2T-CHM13v2.0
+
+# Parámetros del algoritmo espectral
+SPECTRAL_DIMENSION=256
+SPECTRAL_TRIAD=37,41,43
+SPECTRAL_TOLERANCE=1e-9
+SPECTRAL_MAX_ITERATIONS=100
+\end{lstlisting}
+
+\subsection{Iniciar el Servidor}
+\begin{lstlisting}[language=bash]
+# Modo desarrollo
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# Modo producción
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
+\end{lstlisting}
+
+\section{Instalación del Frontend}
+
+\subsection{Servir Archivos Estáticos}
+El frontend puede servirse con cualquier servidor web:
+\begin{lstlisting}[language=bash]
+# Con Python built-in server
+cd genematrix/frontend
+python3 -m http.server 3000
+
+# Con nginx (produccion)
+# Configurar /etc/nginx/sites-available/genematrix
+\end{lstlisting}
+
+\section{Acceso a la Aplicación}
+Una vez iniciado el servidor:
+\begin{itemize}
+    \item \textbf{Frontend}: \url{http://localhost:3000}
+    \item \textbf{API Backend}: \url{http://localhost:8000}
+    \item \textbf{Documentación API}: \url{http://localhost:8000/api/docs}
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 3: AUTENTICACIÓN
+% ============================================
+\chapter{Autenticación y Gestión de Usuarios}
+
+\section{Crear una Cuenta}
+\begin{enumerate}
+    \item Acceda a la página de login en \url{http://localhost:3000/pages/login.html}
+    \item Haga clic en ``Create Account''
+    \item Complete el formulario:
+    \begin{itemize}
+        \item Nombre completo
+        \item Correo electrónico
+        \item Contraseña (mínimo 8 caracteres)
+    \end{itemize}
+    \item Haga clic en ``Create Account''
+    \item Inicie sesión con sus credenciales
+\end{enumerate}
+
+\section{Iniciar Sesión}
+\begin{enumerate}
+    \item Ingrese su correo electrónico
+    \item Ingrese su contraseña
+    \item Haga clic en ``Sign In''
+    \item Será redirigido al dashboard principal
+\end{enumerate}
+
+\section{Token de Acceso}
+El sistema utiliza autenticación JWT (JSON Web Tokens):
+\begin{itemize}
+    \item El token expira después de 7 días
+    \item Se almacena en localStorage del navegador
+    \item Se incluye automáticamente en todas las peticiones API
+\end{itemize}
+
+\section{Cerrar Sesión}
+Haga clic en el menú de usuario (esquina superior derecha) y seleccione ``Sign Out''.
+
+% ============================================
+% CAPÍTULO 4: DASHBOARD
+% ============================================
+\chapter{Dashboard Principal}
+
+\section{Vista General}
+El dashboard muestra:
+\begin{itemize}
+    \item \textbf{Estadísticas}: Número de análisis, sesiones activas, variantes detectadas, hipótesis generadas
+    \item \textbf{Información del Genoma}: Referencia T2T-CHM13v2.0 con estadísticas
+    \item \textbf{Acciones Rápidas}: Subir secuencia, importar de NCBI, explorar variantes
+    \item \textbf{Análisis Recientes}: Lista de últimos análisis realizados
+    \item \textbf{Motor de Análisis Espectral}: Parámetros del algoritmo
+\end{itemize}
+
+\section{Barra de Navegación}
+\begin{itemize}
+    \item \textbf{Dashboard}: Vista principal
+    \item \textbf{Analysis}: Crear nuevo análisis
+    \item \textbf{Compare}: Comparar secuencias
+    \item \textbf{Variants}: Explorar variantes
+    \item \textbf{Genes}: Buscar genes
+    \item \textbf{Hypotheses}: Ver hipótesis generadas
+\end{itemize}
+
+\section{Búsqueda Global}
+La barra de búsqueda en la esquina superior permite:
+\begin{itemize}
+    \item Buscar genes por símbolo (ej: BRCA1, TP53)
+    \item Buscar variantes por ID (ej: rs123456)
+    \item Resultados apareados automáticamente
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 5: SECUENCIAS
+% ============================================
+\chapter{Gestión de Secuencias}
+
+\section{Subir una Secuencia}
+\subsection{Vía Archivo}
+\begin{enumerate}
+    \item Haga clic en ``Upload Sequence'' en el dashboard
+    \item Seleccione el formato (FASTA, GenBank, FASTQ)
+    \item Ingrese un nombre para la secuencia
+    \item Arrastre el archivo o haga clic para seleccionar
+    \item Formatos aceptados: .fasta, .fa, .fna, .gb, .gbff, .fastq, .fq
+    \item Tamaño máximo: 500MB
+    \item Haga clic en ``Upload''
+\end{enumerate}
+
+\subsection{Vía Texto Directo}
+\begin{enumerate}
+    \item En el modal de upload, ingrese la secuencia en el campo de texto
+    \item Use formato FASTA: \texttt{>nombre\\n secuencia}
+    \item Haga clic en ``Upload''
+\end{enumerate}
+
+\section{Validación de Secuencias}
+Después de subir una secuencia, el sistema valida:
+\begin{itemize}
+    \item \textbf{Formato}: Verifica que los caracteres sean válidos (A, T, C, G, U, N)
+    \item \textbf{Longitud}: Mínimo 10 bp para comparación
+    \item \textbf{Contenido GC}: Porcentaje de guanina/citosina
+\end{itemize}
+
+\section{Eliminar una Secuencia}
+\begin{enumerate}
+    \item Vaya a la lista de secuencias
+    \item Haga clic en el botón de eliminar
+    \item Confirme la acción
+\end{enumerate}
+
+% ============================================
+% CAPÍTULO 6: ANÁLISIS ESPECTRAL
+% ============================================
+\chapter{Análisis Espectral de Secuencias}
+
+\section{Algoritmo de Nieves}
+El análisis espectral implementa el algoritmo de entrelazado GHEDN con grafos completos K$_m$.
+
+\subsection{Fases del Algoritmo}
+\begin{enumerate}
+    \item \textbf{Ingesta}: Conversión de secuencia a matriz espectral M $\in \mathbb{R}^{d \times d}$
+    \item \textbf{Entrelazado GHEDN}: Aplicación de tríada \{K37, K41, K43\}
+    \item \textbf{Colapso ASA}: Auto-Similaridad Asintótica hasta convergencia
+    \item \textbf{Extracción de Métricas}: Cálculo de autovalores y entropía
+\end{enumerate}
+
+\subsection{Parámetros del Algoritmo}
+\begin{itemize}
+    \item \textbf{Dimensión (d)}: Tamaño de la matriz cuadrada (default: 256)
+    \item \textbf{Tríada}: Valores de m para los grafos K$_m$ (default: 37, 41, 43)
+    \item \textbf{Tolerancia (ε)}: Criterio de convergencia (default: 1e-9)
+    \item \textbf{Máximo Iteraciones}: Límite de iteraciones ASA (default: 100)
+    \item \textbf{Top K}: Número de autovalores principales (default: 10)
+\end{itemize}
+
+\section{Comparación de Secuencias}
+\subsection{Acceder a Compare}
+\begin{enumerate}
+    \item Haga clic en ``Compare'' en la barra de navegación
+    \item Ingrese o cargue la secuencia de referencia
+    \item Ingrese o cargue la secuencia de muestra
+    \item Configure los parámetros del algoritmo
+    \item Haga clic en ``Run Spectral Comparison''
+\end{enumerate}
+
+\subsection{Interpretar Resultados}
+\begin{itemize}
+    \item \textbf{Similarity Score}: Coseno entre vectores de autovalores (0-1)
+    \item \textbf{Convergence}: Si el algoritmo convergió
+    \item \textbf{Iterations}: Número de iteraciones ASA
+    \item \textbf{λmax, λmin}: Autovalores máximo y mínimo
+    \item \textbf{Entropy}: Entropía espectral
+    \item \textbf{Dispersion}: Dispersión espectral
+    \item \textbf{Divergent Regions}: Posiciones con diferencias
+\end{itemize}
+
+\section{Análisis de una Secuencia Individual}
+\begin{enumerate}
+    \item Vaya a ``Analysis'' en el menú
+    \item Seleccione ``Spectral Analysis'' como tipo
+    \item Ingrese la secuencia
+    \item Configure parámetros
+    \item Ejecute el análisis
+\end{enumerate}
+
+% ============================================
+% CAPÍTULO 7: ANÁLISIS COMPLETO
+% ============================================
+\chapter{Pipeline de Análisis Completo}
+
+\section{Tipos de Análisis}
+
+\subsection{Variant Detection}
+Detección de SNVs, indels y CNVs comparando contra el genoma de referencia.
+
+\subsection{Spectral Analysis}
+Análisis completo con el algoritmo de Nieves.
+
+\subsection{Complete Pipeline}
+Ejecuta todos los pasos: ingestión, alineamiento, detección de variantes, anotación y generación de hipótesis.
+
+\section{Crear un Nuevo Análisis}
+\begin{enumerate}
+    \item Vaya a ``Analysis'' $\rightarrow$ ``New Analysis''
+    \item Complete la configuración:
+    \begin{itemize}
+        \item Nombre del análisis
+        \item Genoma de referencia (T2T-CHM13v2.0 recomendado)
+        \item Tipo de análisis
+        \item Secuencias de entrada
+        \item Parámetros del algoritmo espectral
+    \end{itemize}
+    \item Configure opciones de anotación:
+    \begin{itemize}
+        \item Anotación de genes
+        \item Impacto en proteínas
+        \item Puntuaciones de conservación
+        \item Enriquecimiento de vías
+        \item Asociación con enfermedades
+    \end{itemize}
+    \item Importe archivo VCF si dispone de variantes previas
+    \item Haga clic en ``Run Analysis''
+\end{enumerate}
+
+\section{Monitorear Progreso}
+El panel de progreso muestra:
+\begin{itemize}
+    \item Porcentaje total completado
+    \item Estado de cada etapa:
+    \begin{itemize}
+        \item Ingest: Carga de datos
+        \item Align: Alineamiento al genoma
+        \item Variants: Detección de variantes
+        \item Annotate: Anotación funcional
+        \item Hypothesis: Generación de hipótesis
+    \end{itemize}
+    \item Log de ejecución en tiempo real
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 8: VARIANTES
+% ============================================
+\chapter{Gestión de Variantes}
+
+\section{Explorador de Variantes}
+Acceda desde ``Variants'' en el menú.
+
+\subsection{Filtros Disponibles}
+\begin{itemize}
+    \item \textbf{Tipo}: SNP, DEL, INS, COMPLEX
+    \item \textbf{Impacto}: MODIFIER, LOW, MODERATE, HIGH
+    \item \textbf{Cromosoma}: 1-22, X, Y, MT
+    \item \textbf{Gen}: Filtrar por gen afectado
+\end{itemize}
+
+\section{Importar Archivo VCF}
+\begin{enumerate}
+    \item Haga clic en ``Import VCF File''
+    \item Ingrese el nombre de la muestra
+    \item Arrastre o seleccione el archivo .vcf o .vcf.gz
+    \item Haga clic en ``Import''
+    \item El sistema parseará el VCF y creará un análisis con las variantes
+\end{itemize}
+
+\section{Anotaciones de Variantes}
+Para cada variante se muestran:
+\begin{itemize}
+    \item \textbf{SIFT}: Predicción de efecto funcional
+    \item \textbf{PolyPhen}: Predicción de efecto estructural
+    \item \textbf{CADD}: Puntuación de deleteriedad
+    \item \textbf{Enlaces externos}:
+    \begin{itemize}
+        \item dbSNP: Base de datos de polimorfismos
+        \item ClinVar: Variantes clínicas
+        \item gnomAD: Frecuencias poblacionales
+    \end{itemize}
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 9: GENES
+% ============================================
+\chapter{Búsqueda y Análisis de Genes}
+
+\section{Buscar Genes}
+Use la barra de búsqueda global o acceda a ``Genes'' en el menú.
+
+\subsection{Información del Gen}
+Para cada gen se muestra:
+\begin{itemize}
+    \item Símbolo (ej: BRCA1)
+    \item Nombre completo
+    \item Cromosoma y posición
+    \item Hebra (+/-)
+    \item Número de transcripciones
+    \item Número de variantes conocidas
+\end{itemize}
+
+\section{Variantes por Gen}
+\begin{enumerate}
+    \item Busque un gen (ej: TP53)
+    \item Haga clic en ``View Variants''
+    \item Visualice todas las variantes asociadas al gen
+\end{enumerate}
+
+\section{Vías Biológicas}
+Cada gen incluye información de vías metabólicas:
+\begin{itemize}
+    \item Identificador KEGG (ej: hsa05200)
+    \item Nombre de la vía
+    \item Enlaces a bases de datos externas
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 10: ENRIQUECIMIENTO
+% ============================================
+\chapter{Análisis de Enriquecimiento}
+
+\section{Enriquecimiento de Vías (KEGG)}
+\begin{enumerate}
+    \item Seleccione genes de interés
+    \item Elija base de datos KEGG
+    \item Configure umbral de p-valor
+    \item Ejecute análisis
+\end{enumerate}
+
+\subsection{Interpretación de Resultados}
+\begin{itemize}
+    \item \textbf{ID de vía}: Identificador KEGG
+    \item \textbf{Nombre}: Descripción de la vía
+    \item \textbf{Genes}: Genes del input presentes en la vía
+    \item \textbf{p-value}: Significancia estadística
+    \item \textbf{p-value ajustado}: Corrección por múltiples pruebas
+\end{itemize}
+
+\section{Gene Ontology (GO)}
+Análisis de enrichmiento por ontología:
+\begin{itemize}
+    \item \textbf{BP}: Procesos biológicos
+    \item \textbf{MF}: Funciones moleculares
+    \item \textbf{CC}: Componentes celulares
+\end{itemize}
+
+\section{Fenotipos (HPO)}
+Asociación con fenotipos humanos:
+\begin{itemize}
+    \item ID HPO
+    \item Nombre del fenotipo
+    \item Genes asociados
+    \item p-valor de asociación
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 11: HIPÓTESIS
+% ============================================
+\chapter{Generación de Hipótesis}
+
+\section{Proceso Automatizado}
+El sistema genera hipótesis basadas en:
+\begin{itemize}
+    \item Variantes detectadas
+    \item Genes afectados
+    \item Vías metabólicas alteradas
+    \item Literatura científica
+\end{itemize}
+
+\section{Tipos de Hipótesis}
+\begin{itemize}
+    \item \textbf{Cancer}: Predisposición a cáncer por variantes en genes de reparación
+    \item \textbf{Pharmacogenomics}: Efectos de variantes en metabolismo de fármacos
+    \item \textbf{Disease}: Asociación con enfermedades
+\end{itemize}
+
+\section{Estructura de una Hipótesis}
+\begin{itemize}
+    \item \textbf{Título}: Descripción corta
+    \item \textbf{Descripción}: Explicación detallada
+    \item \textbf{Confianza}: Puntuación 0-1
+    \item \textbf{Variantes asociadas}: IDs de variantes relacionadas
+    \item \textbf{Evidencia}: Literatura y análisis de vías
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 12: INTEGRACIÓN NCBI
+% ============================================
+\chapter{Integración con Bases de Datos Externas}
+
+\section{NCBI GenBank}
+\subsection{Acceder a GenBank}
+\begin{enumerate}
+    \item Vaya a ``Import from NCBI''
+    \item Seleccione base de datos: GenBank
+    \item Ingrese accession (ej: NC\_000001.11)
+    \item Opcional: Especifique región (chr:start-end)
+    \item Haga clic en ``Import''
+\end{enumerate}
+
+\section{Ensembl}
+\begin{enumerate}
+    \item Seleccione Ensembl como fuente
+    \item Ingrese región en formato chr:start-end
+    \item Ejemplo: 17:41000000-42000000
+\end{enumerate}
+
+\section{ClinVar}
+Consultar variantes clínicas:
+\begin{enumerate}
+    \item Seleccione ClinVar
+    \item Ingrese variant ID (ej: rs123456)
+    \item Visualice significancia clínica y condiciones
+\end{enumerate}
+
+\section{OMIM}
+Consultar enfermedades genéticas:
+\begin{enumerate}
+    \item Seleccione OMIM
+    \item Ingrese nombre de enfermedad
+    \item Visualice fenotipos y genes asociados
+\end{itemize}
+
+\section{dbSNP}
+Consultar polimorfismos:
+\begin{enumerate}
+    \item Seleccione dbSNP
+    \item Ingrese SNP ID (ej: rs123456)
+    \item Visualice posición, alelos y frecuencias
+\end{itemize}
+
+% ============================================
+% CAPÍTULO 13: API
+% ============================================
+\chapter{Referencia de la API}
+
+\section{Autenticación}
+
+\subsection{Registrar Usuario}
+\begin{lstlisting}[language=bash]
+POST /api/v1/register
+Content-Type: application/json
+
+{
+    "email": "usuario@ejemplo.com",
+    "password": "contraseña123",
+    "name": "Nombre Usuario"
+}
+\end{lstlisting}
+
+\subsection{Iniciar Sesión}
+\begin{lstlisting}[language=bash]
+POST /api/v1/login
+Content-Type: application/json
+
+{
+    "email": "usuario@ejemplo.com",
+    "password": "contraseña123"
+}
+
+# Respuesta:
+{
+    "access_token": "eyJhbGciOiJIUzI1NiIs...",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIs...",
+    "token_type": "bearer",
+    "user": {
+        "id": "user_1",
+        "email": "usuario@ejemplo.com",
+        "name": "Nombre Usuario"
+    }
+}
+\end{lstlisting}
+
+\section{Secuencias}
+
+\subsection{Subir Secuencia}
+\begin{lstlisting}[language=bash]
+POST /api/v1/sequences/upload
+Authorization: Bearer {token}
+Content-Type: multipart/form-data
+
+name: Mi Secuencia
+format: fasta
+sequence: ATCGATCG...
+\end{lstlisting}
+
+\subsection{Comparar Secuencias}
+\begin{lstlisting}[language=bash]
+POST /api/v1/sequences/compare
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+    "sequence1": "ATCGATCG...",
+    "sequence2": "ATCGATTG...",
+    "params": {
+        "dimension": 256,
+        "triad": [37, 41, 43],
+        "tolerance": 1e-9,
+        "max_iterations": 100,
+        "top_k": 10
+    }
+}
+
+# Respuesta:
+{
+    "similarity_score": 0.9523,
+    "converged": true,
+    "iterations": 47,
+    "metrics1": {
+        "lambda_max": 124.5,
+        "lambda_min": 0.001,
+        "spectral_entropy": 4.2,
+        "spectral_dispersion": 15.7,
+        "top_eigenvalues": [...]
+    },
+    "metrics2": {...},
+    "divergent_regions": ["position 45: A->G (length 1)"]
+}
+\end{lstlisting}
+
+\section{Análisis}
+
+\subsection{Crear Análisis}
+\begin{lstlisting}[language=bash]
+POST /api/v1/analyses
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+    "name": "Mi Analisis",
+    "reference": "T2T-CHM13v2.0",
+    "type": "variant",
+    "sequence_ids": ["uuid-1", "uuid-2"],
+    "annotation_options": {
+        "gene_annotation": true,
+        "protein_impact": true
+    }
+}
+\end{lstlisting}
+
+\subsection{Ejecutar Análisis}
+\begin{lstlisting}[language=bash]
+POST /api/v1/analyses/{analysis_id}/run
+Authorization: Bearer {token}
+\end{lstlisting}
+
+\section{Genes}
+
+\subsection{Buscar Genes}
+\begin{lstlisting}[language=bash]
+GET /api/v1/genes/search?q=BRCA
+Authorization: Bearer {token}
+\end{lstlisting}
+
+\subsection{Obtener Gen}
+\begin{lstlisting}[language=bash]
+GET /api/v1/genes/BRCA1
+Authorization: Bearer {token}
+\end{lstlisting}
+
+\section{Enriquecimiento}
+
+\subsection{Enriquecer Vías}
+\begin{lstlisting}[language=bash]
+POST /api/v1/enrichment/pathways
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+    "gene_list": ["BRCA1", "BRCA2", "TP53"],
+    "database": "KEGG",
+    "p_value_threshold": 0.05
+}
+\end{lstlisting}
+
+\section{Datos Externos}
+
+\subsection{Assembly NCBI}
+\begin{lstlisting}[language=bash]
+GET /api/v1/external/ncbi/assembly
+Authorization: Bearer {token}
+\end{lstlisting}
+
+\subsection{Secuencia GenBank}
+\begin{lstlisting}[language=bash]
+GET /api/v1/external/genbank/NC_000001/sequence?start=0&end=1000
+Authorization: Bearer {token}
+\end{lstlisting}
+
+% ============================================
+% CAPÍTULO 14: SOLUCIÓN DE PROBLEMAS
+% ============================================
+\chapter{Solución de Problemas}
+
+\section{Problemas Comunes}
+
+\subsection{Error de Conexión}
+\begin{itemize}
+    \item Verifique que el servidor backend esté ejecutándose
+    \item Verifique que el puerto 8000 esté disponible
+    \item Compruebe el firewall
+\end{itemize}
+
+\subsection{Token Expirado}
+\begin{itemize}
+    \item Cierre sesión y vuelva a iniciar
+    \item Borre el localStorage si persisten problemas
+\end{itemize}
+
+\subsection{Secuencia No Válida}
+\begin{itemize}
+    \item Verifique el formato (solo A, T, C, G, U, N)
+    \item Mínimo 10 bp para comparación
+    \item Archivo no corrupto
+\end{itemize}
+
+\subsection{Análisis No Converge}
+\begin{itemize}
+    \item Aumente el número de iteraciones
+    \item Reduzca la tolerancia (ε más pequeño)
+    \item Use una secuencia más corta
+\end{itemize}
+
+\section{Logs del Servidor}
+Los logs de uvicorn muestran información detallada:
+\begin{itemize}
+    \item Peticiones recibidas
+    \item Errores de validación
+    \item Resultados de análisis
+\end{itemize}
+
+% ============================================
+% APÉNDICES
+% ============================================
+\appendix
+
+\chapter{Formato FASTA}
+El formato FASTA para secuencias es:
+\begin{verbatim}
+>sequence_name Description
+ATCGATCGATCGATCGATCG
+ATCGATCGATCGATCGATCG
+ATCGATCGATCGATCGATCG
+\end{verbatim}
+
+\chapter{Formato VCF}
+Ejemplo de archivo VCF:
+\begin{verbatim}
+##fileformat=VCFv4.2
+##reference=T2T-CHM13v2.0
+#CHROM  POS     ID      REF     ALT     QUAL    FILTER  INFO
+17      41244926        rs123456       G       A       .       .
+17      41244930        rs789012       C       T       .       .
+\end{verbatim}
+
+\chapter{Parámetros del Algoritmo Espectral}
+\begin{longtable}{|l|p{6cm}|c|}
+\hline
+\textbf{Parámetro} & \textbf{Descripción} & \textbf{Default} \\
+\hline
+dimension & Tamaño de la matriz cuadrada d×d & 256 \\
+\hline
+triad & Valores m para grafos K\textsubscript{m} & [37, 41, 43] \\
+\hline
+tolerance & Criterio convergencia ε & 1e-9 \\
+\hline
+max\_iterations & Límite de iteraciones ASA & 100 \\
+\hline
+top\_k & Autovalores principales a reportar & 10 \\
+\hline
+\end{longtable}
+
+\chapter{Glosario}
+\begin{itemize}
+    \item \textbf{ASA}: Auto-Similaridad Asintótica
+    \item \textbf{GHEDN}: Grafos Completos con Entrelazado Dinámico
+    \item \textbf{K\textsubscript{m}}: Grafo completo de m nodos
+    \item \textbf{λmax}: Autovalor máximo
+    \item \textbf{λmin}: Autovalor mínimo
+    \item \textbf{SNV}: Variante de Nucleótido Simple
+    \item \textbf{CNV}: Variante de Número de Copias
+    \item \textbf{Indel}: Inserción o Delección
+    \item \textbf{JWT}: JSON Web Token
+    \item \textbf{KEGG}: Kyoto Encyclopedia of Genes and Genomes
+    \item \textbf{GO}: Gene Ontology
+    \item \textbf{HPO}: Human Phenotype Ontology
+\end{itemize}
+
+\printindex
+
+\end{document}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variants - GeneMatrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>tailwind.config = { theme: { extend: { colors: { 'bg-primary': '#0A0E14', 'bg-secondary': '#151B26', 'bg-tertiary': '#1E2530', 'surface': '#252D3A', 'border': '#2F3A4A', 'text-primary': '#E8ECF1', 'text-secondary': '#8B97A8', 'text-muted': '#5C6773', 'accent-green': '#00D9A5', 'accent-blue': '#3B82F6', 'accent-purple': '#A855F7', 'accent-amber': '#F59E0B', 'accent-red': '#EF4444', 'accent-cyan': '#06B6D4', }, fontFamily: { heading: ['JetBrains Mono', 'Fira Code', 'monospace'], body: ['Inter', '-apple-system', 'sans-serif'], mono: ['IBM Plex Mono', 'monospace'], } } } }</script>
+</head>
+<body class="bg-bg-primary text-text-primary font-body antialiased">
+    <div id="app" class="min-h-screen flex flex-col">
+        <nav class="nav-container">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <a href="../index.html" class="flex items-center space-x-2">
+                            <svg class="w-8 h-8 text-accent-green" viewBox="0 0 32 32" fill="none">
+                                <path d="M16 2L4 8v16l12 6 12-6V8L16 2z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 2v28M4 8l12 6 12-6" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="16" cy="16" r="4" fill="currentColor"/>
+                            </svg>
+                            <span class="font-heading text-xl font-semibold">GeneMatrix</span>
+                        </a>
+                        <div class="hidden md:flex space-x-1">
+                            <a href="../index.html" class="nav-link">Dashboard</a>
+                            <a href="analysis.html" class="nav-link">Analysis</a>
+                            <a href="compare.html" class="nav-link">Compare</a>
+                            <a href="variants.html" class="nav-link active">Variants</a>
+                            <a href="genes.html" class="nav-link">Genes</a>
+                            <a href="hypotheses.html" class="nav-link">Hypotheses</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="text-3xl font-heading font-semibold mb-2">Variants</h1>
+                        <p class="text-text-secondary">Browse and analyze detected genetic variants</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="exportVariants()" class="btn-secondary">
+                            <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Export
+                        </button>
+                        <button onclick="refreshVariants()" class="btn-primary">
+                            <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card mb-6">
+                    <div class="card-body">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="form-label">Search</label>
+                                <input type="text" id="searchVariants" placeholder="Gene, position, rsID..." class="form-input">
+                            </div>
+                            <div>
+                                <label class="form-label">Type</label>
+                                <select id="filterType" class="form-select">
+                                    <option value="">All Types</option>
+                                    <option value="SNV">SNV</option>
+                                    <option value="insertion">Insertion</option>
+                                    <option value="deletion">Deletion</option>
+                                    <option value="CNV">CNV</option>
+                                    <option value="structural">Structural</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Impact</label>
+                                <select id="filterImpact" class="form-select">
+                                    <option value="">All Impacts</option>
+                                    <option value="high">High</option>
+                                    <option value="moderate">Moderate</option>
+                                    <option value="low">Low</option>
+                                    <option value="modifier">Modifier</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Chromosome</label>
+                                <select id="filterChr" class="form-select">
+                                    <option value="">All Chromosomes</option>
+                                    <option value="1">chr1</option>
+                                    <option value="2">chr2</option>
+                                    <option value="3">chr3</option>
+                                    <option value="4">chr4</option>
+                                    <option value="5">chr5</option>
+                                    <option value="6">chr6</option>
+                                    <option value="7">chr7</option>
+                                    <option value="8">chr8</option>
+                                    <option value="9">chr9</option>
+                                    <option value="10">chr10</option>
+                                    <option value="11">chr11</option>
+                                    <option value="12">chr12</option>
+                                    <option value="13">chr13</option>
+                                    <option value="14">chr14</option>
+                                    <option value="15">chr15</option>
+                                    <option value="16">chr16</option>
+                                    <option value="17">chr17</option>
+                                    <option value="18">chr18</option>
+                                    <option value="19">chr19</option>
+                                    <option value="20">chr20</option>
+                                    <option value="21">chr21</option>
+                                    <option value="22">chr22</option>
+                                    <option value="X">chrX</option>
+                                    <option value="Y">chrY</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="overflow-x-auto">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="cursor-pointer" onclick="sortTable('id')">ID</th>
+                                    <th class="cursor-pointer" onclick="sortTable('chromosome')">Chr</th>
+                                    <th class="cursor-pointer" onclick="sortTable('position')">Position</th>
+                                    <th class="cursor-pointer" onclick="sortTable('ref')">Ref</th>
+                                    <th class="cursor-pointer" onclick="sortTable('alt')">Alt</th>
+                                    <th class="cursor-pointer" onclick="sortTable('gene')">Gene</th>
+                                    <th class="cursor-pointer" onclick="sortTable('type')">Type</th>
+                                    <th class="cursor-pointer" onclick="sortTable('impact')">Impact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="variantsTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center py-8 text-text-muted">
+                                        <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                        </svg>
+                                        <p>No variants found. Run an analysis to detect variants.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-body border-t border-border flex items-center justify-between">
+                        <div class="text-sm text-text-muted">
+                            Showing <span id="showingStart">0</span> to <span id="showingEnd">0</span> of <span id="totalVariants">0</span> variants
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="prevPage()" class="px-3 py-1 rounded bg-bg-tertiary text-text-secondary hover:bg-surface disabled:opacity-50" id="prevBtn" disabled>Previous</button>
+                            <button onclick="nextPage()" class="px-3 py-1 rounded bg-bg-tertiary text-text-secondary hover:bg-surface disabled:opacity-50" id="nextBtn" disabled>Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-bg-secondary border-t border-border py-4 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-sm text-text-muted">
+                <span>GeneMatrix v1.0</span>
+                <span>Spectral Analysis Platform</span>
+            </div>
+        </footer>
+    </div>
+
+    <div id="variantDetailModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden">
+        <div class="absolute inset-4 md:inset-8 lg:inset-16 bg-bg-secondary border border-border rounded-xl overflow-hidden flex flex-col">
+            <div class="p-6 border-b border-border flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-heading font-semibold">Variant Detail</h3>
+                    <p class="text-sm text-text-muted" id="variantDetailId">--</p>
+                </div>
+                <button onclick="closeVariantDetail()" class="text-text-muted hover:text-text-primary">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-heading font-semibold mb-4">Basic Information</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Chromosome</span>
+                                <span class="font-mono" id="detailChromosome">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Position</span>
+                                <span class="font-mono" id="detailPosition">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Reference</span>
+                                <span class="font-mono text-accent-green" id="detailRef">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Alternate</span>
+                                <span class="font-mono text-accent-red" id="detailAlt">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Type</span>
+                                <span class="badge badge-purple" id="detailType">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Impact</span>
+                                <span id="detailImpact">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-semibold mb-4">Annotation</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Gene</span>
+                                <span id="detailGene">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Transcript</span>
+                                <span class="font-mono text-sm" id="detailTranscript">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">Consequence</span>
+                                <span id="detailConsequence">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">SIFT</span>
+                                <span id="detailSift">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">PolyPhen</span>
+                                <span id="detailPolyphen">--</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-bg-tertiary rounded-lg">
+                                <span class="text-text-muted">CADD</span>
+                                <span id="detailCadd">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h4 class="font-heading font-semibold mb-4">External References</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="#" id="linkDbSNP" target="_blank" class="badge badge-green hover:underline">dbSNP</a>
+                        <a href="#" id="linkClinVar" target="_blank" class="badge badge-blue hover:underline">ClinVar</a>
+                        <a href="#" id="linkgnomAD" target="_blank" class="badge badge-purple hover:underline">gnomAD</a>
+                        <a href="#" id="linkUCSC" target="_blank" class="badge badge-amber hover:underline">UCSC</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let currentPage = 1;
+        const pageSize = 50;
+        let allVariants = [];
+
+        function renderVariantRow(v) {
+            const impactClass = v.impact === 'high' ? 'impact-high' : v.impact === 'moderate' ? 'impact-moderate' : v.impact === 'low' ? 'impact-low' : 'impact-modifier';
+            return `
+                <tr class="hover:bg-surface/50 cursor-pointer" onclick="showVariantDetail('${v.id}')">
+                    <td class="font-mono text-sm">${v.id}</td>
+                    <td class="font-mono">${v.chromosome}</td>
+                    <td class="font-mono">${v.position.toLocaleString()}</td>
+                    <td class="font-mono text-accent-green">${v.ref}</td>
+                    <td class="font-mono text-accent-red">${v.alt}</td>
+                    <td><a href="genes.html?symbol=${v.gene}" class="text-accent-blue hover:underline">${v.gene || '--'}</a></td>
+                    <td><span class="badge badge-purple">${v.type}</span></td>
+                    <td><span class="${impactClass} font-medium capitalize">${v.impact}</span></td>
+                    <td>
+                        <button onclick="event.stopPropagation(); copyVariant('${v.id}')" class="text-text-muted hover:text-accent-green">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderVariants() {
+            const tbody = document.getElementById('variantsTableBody');
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageVariants = allVariants.slice(start, end);
+
+            if (pageVariants.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center py-8 text-text-muted">
+                            <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            <p>No variants found</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = pageVariants.map(renderVariantRow).join('');
+            }
+
+            document.getElementById('showingStart').textContent = start + 1;
+            document.getElementById('showingEnd').textContent = Math.min(end, allVariants.length);
+            document.getElementById('totalVariants').textContent = allVariants.length;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = end >= allVariants.length;
+        }
+
+        function prevPage() { if (currentPage > 1) { currentPage--; renderVariants(); } }
+        function nextPage() { currentPage++; renderVariants(); }
+
+        function showVariantDetail(id) {
+            const v = allVariants.find(x => x.id === id);
+            if (!v) return;
+
+            document.getElementById('variantDetailId').textContent = v.id;
+            document.getElementById('detailChromosome').textContent = v.chromosome;
+            document.getElementById('detailPosition').textContent = v.position.toLocaleString();
+            document.getElementById('detailRef').textContent = v.ref;
+            document.getElementById('detailAlt').textContent = v.alt;
+            document.getElementById('detailType').textContent = v.type;
+            document.getElementById('detailImpact').innerHTML = `<span class="badge badge-${v.impact === 'high' ? 'red' : v.impact === 'moderate' ? 'amber' : v.impact === 'low' ? 'blue' : 'green'}">${v.impact}</span>`;
+            document.getElementById('detailGene').textContent = v.gene || '--';
+            document.getElementById('detailTranscript').textContent = v.transcript || '--';
+            document.getElementById('detailConsequence').textContent = v.consequence || '--';
+            document.getElementById('detailSift').textContent = v.sift || '--';
+            document.getElementById('detailPolyphen').textContent = v.polyphen || '--';
+            document.getElementById('detailCadd').textContent = v.cadd || '--';
+
+            const rsMatch = v.id.match(/rs\d+/);
+            if (rsMatch) {
+                document.getElementById('linkDbSNP').href = `https://www.ncbi.nlm.nih.gov/snp/${rsMatch[0]}`;
+                document.getElementById('linkClinVar').href = `https://www.ncbi.nlm.nih.gov/clinvar/?term=${rsMatch[0]}`;
+                document.getElementById('linkgnomAD').href = `https://gnomad.broadinstitute.org/variant/${v.chromosome}-${v.position}-${v.ref}-${v.alt}`;
+                document.getElementById('linkUCSC').href = `https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=${v.chromosome}:${v.position - 100}-${v.position + 100}`;
+            }
+
+            document.getElementById('variantDetailModal').classList.remove('hidden');
+        }
+
+        function closeVariantDetail() { document.getElementById('variantDetailModal').classList.add('hidden'); }
+        function copyVariant(id) { navigator.clipboard.writeText(id); }
+        function exportVariants() { console.log('Exporting variants...'); }
+        function refreshVariants() { console.log('Refreshing variants...'); }
+    </script>
+</body>
+</html>

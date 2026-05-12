@@ -1,0 +1,201 @@
+\documentclass[12pt]{article}
+
+\usepackage[spanish,english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\geometry{margin=1in}
+\setstretch{1.2}
+\setlength{\emergencystretch}{3em}
+
+\title{\textbf{INFORME TÉCNICO:}\\
+\large Unificación de Clases de Complejidad\\
+\small (Technical Report: Unification of Complexity Classes)}
+\author{Rodolfo Antonio Nieves Rivas}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Para / To}
+Sociedades Internacionales de Matemáticas e Informática\\
+International Mathematical \& Computing Societies
+
+\section*{Asunto / Subject}
+Demostración de la igualdad:
+\[
+P = NP
+\]
+vía reducción absoluta bidireccional.
+
+\section{Resumen Ejecutivo (Español)}
+
+El presente documento expone los fundamentos de la investigación liderada por el matemático \textbf{Rodolfo Nieves Rivas}, la cual propone una solución definitiva al problema $P$ vs $NP$.
+
+El núcleo del descubrimiento reside en:
+
+\begin{itemize}
+\item La reclasificación de las \textbf{Pruebas ZK}.
+\item La identificación de un problema \textbf{co-NP-completo}
+resoluble en tiempo polinomial.
+\end{itemize}
+
+A través de una \textbf{reducción absoluta y bidireccional}, se establece formalmente que:
+
+\[
+\text{co-NP-complete} = NP\text{-complete} = \text{co-}P = P
+\]
+
+Este colapso implica que verificación y búsqueda de soluciones son computacionalmente equivalentes.
+
+\section{Executive Summary (English)}
+
+This document outlines the research led by mathematician \textbf{Rodolfo Nieves Rivas}, proposing a definitive solution to the $P$ vs $NP$ problem.
+
+The core contributions include:
+
+\begin{itemize}
+\item Reclassification of Zero-Knowledge Proof systems.
+\item Identification of a co-NP-complete problem solvable in polynomial time.
+\end{itemize}
+
+Through \textbf{Absolute Bidirectional Reduction}, the following equivalence is established:
+
+\[
+\text{co-NP-complete} = NP\text{-complete} = \text{co-}P = P
+\]
+
+\section{Fundamentos Técnicos / Technical Foundations}
+
+\begin{itemize}
+\item \textbf{Identificación:} Hallazgo de un problema estructural en $\text{co-NP-complete}$ con decisión polinomial.
+\item \textbf{Reclasificación:} Demostración de que los protocolos de \textit{Zero-Knowledge} pertenecen inherentemente a la clase $P$.
+\item \textbf{Mecanismo:} Uso de reducciones bidireccionales que eliminan la brecha de intratabilidad entre clases de complejidad.
+\end{itemize}
+
+\section{Perfil Académico}
+
+\subsection*{Institución}
+Universidad Nacional Experimental de los Llanos Occidentales Ezequiel Zamora (UNELLEZ)
+
+\subsection*{Hitos Publicados}
+\begin{itemize}
+\item Algoritmia polinomial para el problema de la suma de subconjuntos.
+\item Caracterización de números compuestos en la clase $P$.
+\item Protocolos criptográficos basados en soluciones diofánticas.
+\end{itemize}
+
+\section{Problemas Fundamentales}
+
+\subsection{1. Suma de Subconjuntos en $P$}
+
+El problema Subset Sum es NP-completo. Si existe un algoritmo polinomial:
+
+\[
+\Rightarrow P = NP
+\]
+
+\subsection{2. Números Compuestos en $P$}
+
+Desde el algoritmo AKS (2002), la primalidad pertenece a $P$. La factorización sigue siendo base de RSA.
+
+\subsection{3. Ecuaciones Diofánticas y Criptografía}
+
+Las ecuaciones diofánticas se relacionan con:
+
+\begin{itemize}
+\item Conjetura de Erdős-Straus
+\item Problema X de Hilbert
+\end{itemize}
+
+Aplicaciones:
+\begin{itemize}
+\item Seguridad criptográfica
+\item Identificación de vulnerabilidades
+\end{itemize}
+
+\section{Conjeturas Fundamentales}
+
+\subsection{1. Conjetura de Collatz}
+
+\[
+n \mapsto 
+\begin{cases}
+n/2 & \text{si } n \text{ es par} \\
+3n + 1 & \text{si } n \text{ es impar}
+\end{cases}
+\]
+
+Propuesta: Toda secuencia converge al ciclo:
+
+\[
+(4,2,1)
+\]
+
+\subsection{2. Conjetura de Erdős-Straus}
+
+\[
+\frac{4}{n} = \frac{1}{x} + \frac{1}{y} + \frac{1}{z}, \quad n \geq 2
+\]
+
+Se propone la existencia de soluciones enteras positivas para todo $n$.
+
+\section{Estado del Arte}
+
+\begin{itemize}
+\item \textbf{Cook \& Levin:} NP-completitud
+\item \textbf{Karp:} Reducibilidad
+\item \textbf{Goldwasser, Micali, Rackoff:} Zero-Knowledge Proofs
+\end{itemize}
+
+\section{Estrategia del Simposio}
+
+\begin{enumerate}
+\item Complejidad computacional: Demostración $P=NP$
+\item Teoría de números: Collatz y Erdős-Straus
+\item Unificación de sistemas
+\end{enumerate}
+
+\section{Propuesta Actual}
+
+Unificación total de clases de complejidad:
+
+\[
+P = NP = \text{co-NP}
+\]
+
+Resolviendo simultáneamente:
+
+\begin{itemize}
+\item Conjetura de Collatz
+\item Conjetura de Erdős-Straus
+\end{itemize}
+
+\section{Impacto}
+
+\begin{itemize}
+\item Transformación de la criptografía moderna
+\item Equivalencia entre verificación y solución
+\item Cambio de paradigma en ciencias de la computación
+\end{itemize}
+
+\section{Crédito y Autoría}
+
+\textbf{Investigador Principal:} Rodolfo Antonio Nieves Rivas
+
+\textbf{Institución:} Universidad de Venezuela
+
+\begin{center}
+\fbox{
+\parbox{0.8\textwidth}{
+\centering
+Este informe constituye un aviso oficial de hallazgo matemático para su revisión por pares y validación académica internacional.
+}
+}
+\end{center}
+
+\end{document}

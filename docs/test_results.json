@@ -1,0 +1,169 @@
+[
+  {
+    "name": "User Registration",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:29.774796",
+    "data": {
+      "id": "user_1",
+      "email": "dr.rodolfo.nieves@genomatica.cl",
+      "name": "Dr. Rodolfo Nieves",
+      "created_at": "2026-05-02T19:10:29.773262"
+    },
+    "error": null
+  },
+  {
+    "name": "User Login",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:30.108912",
+    "data": {
+      "token_prefix": "eyJhbGciOiJIUzI1NiIsInR5cCI6Ik"
+    },
+    "error": null
+  },
+  {
+    "name": "Upload: BRCA1 Exon 11",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:30.113760",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Upload: BRCA1 Exon 12",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:30.117647",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Upload: TP53 Exon 5",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:30.120324",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Upload: Control Region",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:30.122681",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Spectral Compare (Similar)",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:30.616053",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Spectral Compare (Different)",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.171742",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Create Complete Analysis",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.175728",
+    "data": {
+      "name": "BRCA1/TP53 Variant Detection - Patient Sample #4521"
+    },
+    "error": null
+  },
+  {
+    "name": "Run Analysis",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.179961",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Get Analysis Status",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.183329",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Search 'BRCA'",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.211515",
+    "data": {
+      "results": 2
+    },
+    "error": null
+  },
+  {
+    "name": "Search 'TP'",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.214221",
+    "data": {
+      "results": 1
+    },
+    "error": null
+  },
+  {
+    "name": "KEGG Pathway Enrichment",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.217777",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "GO Enrichment (BP)",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.221106",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "HPO Phenotype Enrichment",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.224997",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Generate Hypotheses",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.233353",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "List Hypotheses",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.241800",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Get Assembly Info",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.245503",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Get Chromosome 17 Info",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.248720",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "GenBank NC_000017 (Chr17)",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.252391",
+    "data": null,
+    "error": null
+  },
+  {
+    "name": "Import VCF File",
+    "status": 200,
+    "timestamp": "2026-05-02T15:10:31.257568",
+    "data": null,
+    "error": null
+  }
+]

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Sequences - GeneMatrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>tailwind.config = { theme: { extend: { colors: { 'bg-primary': '#0A0E14', 'bg-secondary': '#151B26', 'bg-tertiary': '#1E2530', 'surface': '#252D3A', 'border': '#2F3A4A', 'text-primary': '#E8ECF1', 'text-secondary': '#8B97A8', 'text-muted': '#5C6773', 'accent-green': '#00D9A5', 'accent-blue': '#3B82F6', 'accent-purple': '#A855F7', 'accent-amber': '#F59E0B', 'accent-red': '#EF4444', 'accent-cyan': '#06B6D4', }, fontFamily: { heading: ['JetBrains Mono', 'Fira Code', 'monospace'], body: ['Inter', '-apple-system', 'sans-serif'], mono: ['IBM Plex Mono', 'monospace'], } } } }</script>
+</head>
+<body class="bg-bg-primary text-text-primary font-body antialiased">
+    <div id="app" class="min-h-screen flex flex-col">
+        <nav class="nav-container">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <a href="../index.html" class="flex items-center space-x-2">
+                            <svg class="w-8 h-8 text-accent-green" viewBox="0 0 32 32" fill="none">
+                                <path d="M16 2L4 8v16l12 6 12-6V8L16 2z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 2v28M4 8l12 6 12-6" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="16" cy="16" r="4" fill="currentColor"/>
+                            </svg>
+                            <span class="font-heading text-xl font-semibold">GeneMatrix</span>
+                        </a>
+                        <div class="hidden md:flex space-x-1">
+                            <a href="../index.html" class="nav-link">Dashboard</a>
+                            <a href="analysis.html" class="nav-link">Analysis</a>
+                            <a href="compare.html" class="nav-link active">Compare</a>
+                            <a href="variants.html" class="nav-link">Variants</a>
+                            <a href="genes.html" class="nav-link">Genes</a>
+                            <a href="hypotheses.html" class="nav-link">Hypotheses</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-heading font-semibold mb-2">Sequence Comparison</h1>
+                    <p class="text-text-secondary">Compare DNA sequences using Spectral Analysis (Nieves Algorithm)</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="text-lg font-heading font-semibold">Sequence 1 (Reference)</h2>
+                            <select class="text-sm bg-bg-tertiary border border-border rounded px-2 py-1">
+                                <option value="T2T-CHM13v2.0">T2T-CHM13v2.0</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="card-body">
+                            <textarea id="seq1" rows="6" class="form-input font-mono text-sm resize-none" placeholder=">sequence1&#10;ATCGATCGATCG...">ATCGATCGATCGATCGATCGATCGATCG</textarea>
+                            <div class="mt-3 flex items-center justify-between text-sm text-text-muted">
+                                <span id="seq1Length">30 bp</span>
+                                <button onclick="clearSequence('seq1')" class="hover:text-accent-red">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="text-lg font-heading font-semibold">Sequence 2 (Sample)</h2>
+                            <button onclick="loadFromFile('seq2')" class="text-sm text-accent-blue hover:underline">Load from file</button>
+                        </div>
+                        <div class="card-body">
+                            <textarea id="seq2" rows="6" class="form-input font-mono text-sm resize-none" placeholder=">sequence2&#10;ATCGATCGATCG...">ATCGATCGATCGATCGATTGATCGATCG</textarea>
+                            <div class="mt-3 flex items-center justify-between text-sm text-text-muted">
+                                <span id="seq2Length">30 bp</span>
+                                <button onclick="clearSequence('seq2')" class="hover:text-accent-red">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-8">
+                    <div class="card-header">
+                        <h2 class="text-lg font-heading font-semibold">Algorithm Parameters</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="form-label">Matrix Dimension (d)</label>
+                                <input type="number" id="paramDim" value="256" class="form-input">
+                            </div>
+                            <div>
+                                <label class="form-label">Tolerance (ε)</label>
+                                <input type="text" id="paramTol" value="1e-9" class="form-input">
+                            </div>
+                            <div>
+                                <label class="form-label">Max Iterations</label>
+                                <input type="number" id="paramMaxIter" value="100" class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center mb-8">
+                    <button onclick="runComparison()" class="btn-primary px-8 py-3 text-lg">
+                        <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        Run Spectral Comparison
+                    </button>
+                </div>
+
+                <div id="resultsSection" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-3xl font-heading font-bold text-accent-green mb-2" id="similarityScore">--</div>
+                                <div class="text-sm text-text-secondary">Similarity Score</div>
+                            </div>
+                        </div>
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-3xl font-heading font-bold text-accent-blue mb-2" id="convergenceStatus">--</div>
+                                <div class="text-sm text-text-secondary">Convergence</div>
+                            </div>
+                        </div>
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-3xl font-heading font-bold text-accent-purple mb-2" id="iterationsCount">--</div>
+                                <div class="text-sm text-text-secondary">Iterations</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="font-heading font-semibold">Spectral Metrics - Sequence 1</h2>
+                            </div>
+                            <div class="card-body font-mono text-sm">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">λmax</div>
+                                        <div class="text-accent-green" id="seq1LambdaMax">--</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">λmin</div>
+                                        <div class="text-accent-blue" id="seq1LambdaMin">--</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">Entropy</div>
+                                        <div class="text-accent-amber" id="seq1Entropy">--</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">Dispersion</div>
+                                        <div class="text-accent-purple" id="seq1Dispersion">--</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="text-xs text-text-muted mb-2">Top Eigenvalues</div>
+                                    <div class="flex flex-wrap gap-2" id="seq1Eigenvalues"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="font-heading font-semibold">Spectral Metrics - Sequence 2</h2>
+                            </div>
+                            <div class="card-body font-mono text-sm">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">λmax</div>
+                                        <div class="text-accent-green" id="seq2LambdaMax">--</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">λmin</div>
+                                        <div class="text-accent-blue" id="seq2LambdaMin">--</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">Entropy</div>
+                                        <div class="text-accent-amber" id="seq2Entropy">--</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg">
+                                        <div class="text-xs text-text-muted">Dispersion</div>
+                                        <div class="text-accent-purple" id="seq2Dispersion">--</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="text-xs text-text-muted mb-2">Top Eigenvalues</div>
+                                    <div class="flex flex-wrap gap-2" id="seq2Eigenvalues"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-6">
+                        <div class="card-header">
+                            <h2 class="font-heading font-semibold">Divergent Regions</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="divergentRegions" class="font-mono text-sm bg-bg-tertiary p-4 rounded-lg overflow-x-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-bg-secondary border-t border-border py-4 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-sm text-text-muted">
+                <span>GeneMatrix v1.0</span>
+                <span>Spectral Analysis Platform</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        document.getElementById('seq1').addEventListener('input', function() {
+            document.getElementById('seq1Length').textContent = this.value.replace(/[^ATCGatcg]/g, '').length + ' bp';
+        });
+        document.getElementById('seq2').addEventListener('input', function() {
+            document.getElementById('seq2Length').textContent = this.value.replace(/[^ATCGatcg]/g, '').length + ' bp';
+        });
+
+        function clearSequence(id) {
+            document.getElementById(id).value = '';
+            document.getElementById(id + 'Length').textContent = '0 bp';
+        }
+
+        function loadFromFile(seqId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.fasta,.fa,.fna,.txt';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(seqId).value = e.target.result;
+                    document.getElementById(seqId + 'Length').textContent = e.target.result.replace(/[^ATCGatcg]/g, '').length + ' bp';
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        async function runComparison() {
+            const seq1 = document.getElementById('seq1').value.replace(/[^ATCGatcg]/g, '').toUpperCase();
+            const seq2 = document.getElementById('seq2').value.replace(/[^ATCGatcg]/g, '').toUpperCase();
+
+            if (!seq1 || !seq2) {
+                alert('Please enter both sequences');
+                return;
+            }
+
+            const params = {
+                dimension: parseInt(document.getElementById('paramDim').value),
+                triad: [37, 41, 43],
+                tolerance: parseFloat(document.getElementById('paramTol').value),
+                max_iterations: parseInt(document.getElementById('paramMaxIter').value),
+                top_k: 10
+            };
+
+            document.getElementById('resultsSection').classList.remove('hidden');
+
+            try {
+                const token = localStorage.getItem('gm_token');
+                const response = await fetch('/api/v1/sequences/compare', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ sequence1: seq1, sequence2: seq2, params: params })
+                });
+                const data = await response.json();
+
+                document.getElementById('similarityScore').textContent = (data.similarity_score * 100).toFixed(2) + '%';
+                document.getElementById('convergenceStatus').textContent = data.converged ? 'Yes' : 'No';
+                document.getElementById('iterationsCount').textContent = data.iterations;
+
+                const m1 = data.metrics1;
+                const m2 = data.metrics2;
+
+                document.getElementById('seq1LambdaMax').textContent = m1.lambda_max.toFixed(4);
+                document.getElementById('seq1LambdaMin').textContent = m1.lambda_min.toFixed(4);
+                document.getElementById('seq1Entropy').textContent = m1.spectral_entropy.toFixed(4);
+                document.getElementById('seq1Dispersion').textContent = m1.spectral_dispersion.toFixed(4);
+
+                document.getElementById('seq2LambdaMax').textContent = m2.lambda_max.toFixed(4);
+                document.getElementById('seq2LambdaMin').textContent = m2.lambda_min.toFixed(4);
+                document.getElementById('seq2Entropy').textContent = m2.spectral_entropy.toFixed(4);
+                document.getElementById('seq2Dispersion').textContent = m2.spectral_dispersion.toFixed(4);
+
+                const eigenvalues1 = document.getElementById('seq1Eigenvalues');
+                eigenvalues1.innerHTML = m1.top_eigenvalues.map((v, i) => `<span class="badge badge-green">λ${i+1}: ${v.toFixed(3)}</span>`).join('');
+
+                const eigenvalues2 = document.getElementById('seq2Eigenvalues');
+                eigenvalues2.innerHTML = m2.top_eigenvalues.map((v, i) => `<span class="badge badge-blue">λ${i+1}: ${v.toFixed(3)}</span>`).join('');
+
+                const divergent = document.getElementById('divergentRegions');
+                if (data.divergent_regions && data.divergent_regions.length > 0) {
+                    divergent.innerHTML = data.divergent_regions.map(r => `<span class="text-accent-red">${r}</span>`).join(' ');
+                } else {
+                    divergent.innerHTML = '<span class="text-accent-green">No divergent regions detected</span>';
+                }
+            } catch (error) {
+                console.error('Comparison failed:', error);
+            }
+        }
+    </script>
+</body>
+</html>

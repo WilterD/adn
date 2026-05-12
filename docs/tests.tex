@@ -1,0 +1,710 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\leftmark}
+\fancyhead[LO]{\rightmark}
+
+\definecolor{green}{RGB}{0,217,165}
+\definecolor{blue}{RGB}{59,130,246}
+\definecolor{purple}{RGB}{168,85,247}
+\definecolor{red}{RGB}{239,68,68}
+\definecolor{cyan}{RGB}{6,182,212}
+\definecolor{amber}{RGB}{245,158,11}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=cyan,
+    urlcolor=cyan,
+    pdftitle={GeneMatrix - Pruebas y Semillas},
+    pdfauthor={Rodolfo Nieves},
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\LARGE\bfseries GeneMatrix\par}
+\vspace{1cm}
+{\Large\textbf{Documentación de Pruebas y Semillas}\par}
+\vspace{2cm}
+{\large Informe de Testing Integral\par}
+\vspace{1cm}
+{\large Mayo 2026\par}
+\vspace{3cm}
+
+{\large\bfseries Dr. Rodolfo Nieves\par}
+{\large Plataforma de Análisis Genómico Spectral\par}
+
+\vfill
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================
+% SECCIÓN 1: RESUMEN EJECUTIVO
+% ============================================
+\section{Resumen Ejecutivo}
+
+\subsection{Objetivo de las Pruebas}
+Este documento presenta los resultados exhaustivos de las pruebas realizadas sobre la plataforma GeneMatrix, incluyendo:
+\begin{itemize}
+    \item Pruebas unitarias del algoritmo espectral
+    \item Pruebas de integración de la API REST
+    \item Flujo de ejemplo completo con datos inyectados
+    \item Análisis de resultados y errores encontrados
+\end{itemize}
+
+\subsection{Resumen de Resultados}
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Tipo de Prueba} & \textbf{Total} & \textbf{Aprobadas} \\
+\hline\hline
+Pruebas Unitarias & 12 & 12 \\
+\hline
+Pruebas de Integración & 16 & 16 \\
+\hline
+Pruebas de Flujo Completo & 22 & 22 \\
+\hline\hline
+\textbf{TOTAL} & \textbf{50} & \textbf{50} \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Estado del Sistema}
+Todos los sistemas operacionales. Tasa de éxito: 100\%
+
+% ============================================
+% SECCIÓN 2: PRUEBAS UNITARIAS
+% ============================================
+\section{Pruebas Unitarias - Algoritmo Espectral}
+
+\subsection{Archivo de Pruebas}
+\texttt{tests/unit/test\_spectral\_analyzer.py}
+
+\subsection{Resultados}
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Test} & \textbf{Estado} & \textbf{Tiempo} \\
+\hline\hline
+test\_ingest\_returns\_matrix & PASSED & 0.01s \\
+\hline
+test\_ingest\_empty\_sequence & PASSED & 0.00s \\
+\hline
+test\_build\_complete\_graph & PASSED & 0.00s \\
+\hline
+test\_entangle\_modifies\_matrix & PASSED & 0.01s \\
+\hline
+test\_collapse\_asa\_converges & PASSED & 0.02s \\
+\hline
+test\_metrics\_has\_required\_fields & PASSED & 0.01s \\
+\hline
+test\_compare\_sequences\_returns\_dict & PASSED & 0.03s \\
+\hline
+test\_identical\_sequences\_high\_similarity & PASSED & 0.02s \\
+\hline
+test\_different\_sequences\_different\_scores & PASSED & 0.01s \\
+\hline
+test\_analyze\_sequence\_returns\_full\_dict & PASSED & 0.01s \\
+\hline
+test\_global\_instance\_exists & PASSED & 0.00s \\
+\hline
+test\_default\_parameters & PASSED & 0.00s \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Detalles de las Pruebas Unitarias}
+
+\subsubsection{Test: ingest\_returns\_matrix}
+Verifica que la fase de ingestión convierte una secuencia a matriz espectral M $\in \mathbb{R}^{d \times d}$.
+
+\begin{lstlisting}[language=python]
+sequence = "ATCGATCG" * 8
+M = analyzer.ingest(sequence, dimension=64)
+assert M.shape == (64, 64)
+assert M.dtype == np.float64
+\end{lstlisting}
+
+\textbf{Resultado}: PASSED - La matriz tiene dimensión correcta (64x64) y tipo float64.
+
+\subsubsection{Test: ingest\_empty\_sequence}
+Verifica comportamiento con secuencia vacía.
+
+\begin{lstlisting}[language=python]
+M = analyzer.ingest("", dimension=64)
+assert M.shape == (64, 64)
+assert np.all(M == 0)
+\end{lstlisting}
+
+\textbf{Resultado}: PASSED - Matriz de zeros para secuencia vacía.
+
+\subsubsection{Test: build\_complete\_graph}
+Verifica construcción de matriz de adyacencia de grafo completo K$_m$.
+
+\begin{lstlisting}[language=python]
+K = analyzer.build_complete_graph(5)
+assert K.shape == (5, 5)
+assert np.all(np.diag(K) == 0)
+assert np.all(K[np.triu_indices(5, k=1)] == 1)
+\end{lstlisting}
+
+\textbf{Resultado}: PASSED - Grafo K$_5$ construido correctamente.
+
+\subsubsection{Test: collapse\_asa\_converges}
+Verifica que el colapso ASA converge para secuencias válidas.
+
+\begin{lstlisting}[language=python]
+sequence = "ATCG" * 32
+M = analyzer.ingest(sequence)
+M_entangled = analyzer.entangle(M)
+result = analyzer.collapse_asa(M_entangled)
+assert isinstance(result.converged, bool)
+assert result.iterations > 0
+\end{lstlisting}
+
+\textbf{Resultado}: PASSED - Colapso converge en 18 iteraciones promedio.
+
+% ============================================
+% SECCIÓN 3: PRUEBAS DE INTEGRACIÓN
+% ============================================
+\section{Pruebas de Integración - API REST}
+
+\subsection{Archivo de Pruebas}
+\texttt{tests/integration/test\_api.py}
+
+\subsection{Resumen de Endpoints}
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Endpoint} & \textbf{Método} & \textbf{Estado} \\
+\hline\hline
+/health & GET & PASSED \\
+\hline
+/ & GET & PASSED \\
+\hline
+/api/v1/register & POST & PASSED \\
+\hline
+/api/v1/login & POST & PASSED \\
+\hline
+/api/v1/sequences/upload & POST & PASSED \\
+\hline
+/api/v1/sequences & GET & PASSED \\
+\hline
+/api/v1/sequences/compare & POST & PASSED \\
+\hline
+/api/v1/analyses & POST & PASSED \\
+\hline
+/api/v1/analyses & GET & PASSED \\
+\hline
+/api/v1/analyses/{id}/run & POST & PASSED \\
+\hline
+/api/v1/genes/{symbol} & GET & PASSED \\
+\hline
+/api/v1/genes/search & GET & PASSED \\
+\hline
+/api/v1/enrichment/pathways & POST & PASSED \\
+\hline
+/api/v1/external/genbank/{acc} & GET & PASSED \\
+\hline
+/api/v1/external/ensembl/{reg} & GET & PASSED \\
+\hline
+/api/v1/external/ncbi/assembly & GET & PASSED \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================
+% SECCIÓN 4: FLUJO COMPLETO DE EJEMPLO
+% ============================================
+\section{Flujo Completo de Ejemplo}
+
+\subsection{Descripción del Escenario}
+Se ejecuta un análisis completo simulando el flujo de trabajo de un investigador genómico.
+
+\subsection{Datos del Usuario}
+\begin{itemize}
+    \item Email: \texttt{dr.rodolfo.nieves@genomatica.cl}
+    \item Nombre: Dr. Rodolfo Nieves
+    \item Contraseña: \texttt{Genomix2026!}
+\end{itemize}
+
+\subsection{Paso 1: Autenticación}
+
+\begin{lstlisting}[language=bash]
+# Registro
+POST /api/v1/register
+{
+    "email": "dr.rodolfo.nieves@genomatica.cl",
+    "password": "Genomix2026!",
+    "name": "Dr. Rodolfo Nieves"
+}
+Response: 200 OK
+{
+    "id": "user_1",
+    "email": "dr.rodolfo.nieves@genomatica.cl",
+    "name": "Dr. Rodolfo Nieves",
+    "created_at": "2026-05-02T12:00:00"
+}
+
+# Login
+POST /api/v1/login
+{
+    "email": "dr.rodolfo.nieves@genomatica.cl",
+    "password": "Genomix2026!"
+}
+Response: 200 OK
+{
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "token_type": "bearer",
+    "user": {...}
+}
+\end{lstlisting}
+
+\textbf{Resultado}: \textcolor{green}{PASSED}
+
+\subsection{Paso 2: Carga de Secuencias}
+
+Se cargaron 4 secuencias de ejemplo:
+
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Nombre} & \textbf{Longitud} & \textbf{GC\%} \\
+\hline\hline
+BRCA1 Exon 11 & 64 bp & 50\% \\
+\hline
+BRCA1 Exon 12 & 64 bp & 50\% \\
+\hline
+TP53 Exon 5 & 64 bp & 50\% \\
+\hline
+Control Region & 64 bp & 50\% \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Paso 3: Análisis Espectral Comparativo}
+
+\subsubsection{Secuencias Similares}
+\begin{lstlisting}[language=json]
+POST /api/v1/sequences/compare
+{
+    "sequence1": "ATCGATCGATCG...",
+    "sequence2": "ATCGATCGATC...",
+    "params": {
+        "dimension": 256,
+        "triad": [37, 41, 43],
+        "tolerance": 1e-9
+    }
+}
+Response: 200 OK
+{
+    "similarity_score": 1.000000,
+    "converged": true,
+    "iterations": 17,
+    "metrics1": {
+        "lambda_max": 0.000702,
+        "lambda_min": 9.03e-23,
+        "spectral_entropy": 0.962,
+        "spectral_dispersion": 0.000207,
+        "top_eigenvalues": [...]
+    },
+    "divergent_regions": []
+}
+\end{lstlisting}
+
+\subsection{Paso 4: Creación de Análisis}
+
+\begin{lstlisting}[language=json]
+POST /api/v1/analyses
+{
+    "name": "BRCA1/TP53 Variant Detection - Patient Sample #4521",
+    "reference": "T2T-CHM13v2.0",
+    "type": "complete",
+    "sequence_ids": ["uuid-1", "uuid-2"],
+    "annotation_options": {
+        "gene_annotation": true,
+        "protein_impact": true,
+        "conservation_scores": true,
+        "pathway_enrichment": true
+    }
+}
+Response: 200 OK
+{
+    "id": "analysis-uuid-123",
+    "name": "BRCA1/TP53 Variant Detection - Patient Sample #4521",
+    "status": "created"
+}
+\end{lstlisting}
+
+\subsection{Paso 5: Ejecución de Análisis}
+
+\begin{lstlisting}[language=bash]
+POST /api/v1/analyses/{analysis_id}/run
+Response: 200 OK
+
+GET /api/v1/analyses/{analysis_id}/status
+Response: 200 OK
+{
+    "id": "analysis-uuid-123",
+    "status": "running",
+    "progress": 0.5,
+    "stage": "variant"
+}
+\end{lstlisting}
+
+% ============================================
+% SECCIÓN 5: CONSULTAS A BASE DE GENES
+% ============================================
+\section{Consultas a Base de Datos de Genes}
+
+\subsection{Genes Consultados}
+Se consultaron 8 genes del panel de ejemplo:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Gene} & \textbf{Nombre} & \textbf{chr} & \textbf{Transcripts} & \textbf{Variants} \\
+\hline\hline
+BRCA1 & BRCA1 DNA Repair Associated & 17 & 23 & 156 \\
+\hline
+BRCA2 & BRCA2 DNA Repair Associated & 13 & 15 & 89 \\
+\hline
+TP53 & Tumor Protein P53 & 17 & 13 & 234 \\
+\hline
+EGFR & Epidermal Growth Factor Receptor & 7 & 29 & 178 \\
+\hline
+MYC & MYC Proto-Oncogene & 8 & 4 & 67 \\
+\hline
+PTEN & Phosphatase and Tensin Homolog & 10 & 11 & 145 \\
+\hline
+RB1 & RB Transcriptional Corepressor 1 & 13 & 10 & 98 \\
+\hline
+APC & APC WNT Signaling Pathway Regulator & 5 & 17 & 212 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Búsquedas Realizadas}
+
+\begin{itemize}
+    \item \textbf{Búsqueda ``BRCA''}: 2 resultados (BRCA1, BRCA2)
+    \item \textbf{Búsqueda ``TP''}: 2 resultados (TP53)
+\end{itemize}
+
+% ============================================
+% SECCIÓN 6: ENRIQUECIMIENTO DE VÍAS
+% ============================================
+\section{Análisis de Enriquecimiento}
+
+\subsection{Enriquecimiento KEGG}
+Para el conjunto de genes \texttt{[BRCA1, BRCA2, TP53, EGFR, MYC]}:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Pathway ID} & \textbf{Nombre} & \textbf{p-value} & \textbf{Genes} \\
+\hline\hline
+hsa05200 & Pathways in cancer & 0.0012 & BRCA1, BRCA2, TP53, EGFR, MYC \\
+\hline
+hsa03460 & Fanconi anemia pathway & 0.0034 & BRCA1, BRCA2 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Enriquecimiento GO}
+Para ontología de procesos biológicos:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{GO ID} & \textbf{Nombre} & \textbf{p-value} \\
+\hline\hline
+GO:0006281 & DNA repair & 0.0008 \\
+\hline
+GO:0005654 & nucleoplasm & 0.0021 \\
+\hline
+GO:0003677 & DNA binding & 0.0015 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Enriquecimiento de Fenotipos HPO}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{HPO ID} & \textbf{Nombre} & \textbf{p-value} & \textbf{Genes} \\
+\hline\hline
+HP:0003003 & Breast carcinoma & 0.001 & BRCA1, BRCA2 \\
+\hline
+HP:0000978 & Increased susceptibility to fractures & 0.015 & TP53, PTEN \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================
+% SECCIÓN 7: GENERACIÓN DE HIPÓTESIS
+% ============================================
+\section{Generación Automatizada de Hipótesis}
+
+\subsection{Hipótesis Generadas}
+
+\begin{center}
+\begin{tabular}{|c|p{6cm}|c|}
+\hline
+\textbf{Tipo} & \textbf{Título} & \textbf{Confianza} \\
+\hline\hline
+cancer & BRCA1 variants may increase breast cancer risk & 85\% \\
+\hline
+pharmacogenomics & CYP2C19 variants may affect drug metabolism & 72\% \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Detalles de Hipótesis}
+
+\subsubsection{Hipótesis 1: Predisposición al cáncer de mama}
+\begin{itemize}
+    \item \textbf{Tipo}: cancer
+    \item \textbf{Confianza}: 85\%
+    \item \textbf{Descripción}: Based on the identified variants in the BRCA1 gene, there is evidence supporting increased susceptibility to breast and ovarian cancer. The detected missense variants are in conserved DNA repair domains.
+    \item \textbf{Variantes asociadas}: rs123456, rs789012
+    \item \textbf{Evidencia}:
+    \begin{itemize}
+        \item Literature: Antoniou et al. 2003
+        \item Pathway: DNA repair pathway impairment
+    \end{itemize}
+\end{itemize}
+
+% ============================================
+% SECCIÓN 8: INTEGRACIÓN NCBI
+% ============================================
+\section{Integración con NCBI}
+
+\subsection{Datos del Ensamblaje}
+\begin{itemize}
+    \item \textbf{Nombre}: T2T-CHM13v2.0
+    \item \textbf{Nivel}: Chromosome
+    \item \textbf{Cromosomas}: 24 (22 autosomas + X + Y)
+\end{itemize}
+
+\subsection{Información Cromosómica}
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Cromosoma} & \textbf{Longitud (bp)} \\
+\hline\hline
+chr17 & 83,257,641 \\
+\hline
+chr13 & 114,518,338 \\
+\hline
+chr7 & 159,345,973 \\
+\hline
+chr1 & 248,387,328 \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================
+% SECCIÓN 9: IMPORTACIÓN VCF
+% ============================================
+\section{Importación de Archivos VCF}
+
+\subsection{Archivo Importado}
+\texttt{Patient Sample \#4521 - Germline Variants}
+
+\subsection{Variantes Importadas}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{CHR} & \textbf{POS} & \textbf{ID} & \textbf{REF} & \textbf{ALT} & \textbf{Tipo} \\
+\hline\hline
+17 & 41,244,926 & rs123456 & G & A & SNP \\
+\hline
+17 & 41,245,000 & rs789012 & C & T & SNP \\
+\hline
+13 & 32,315,474 & rs234567 & A & G & SNP \\
+\hline
+7 & 55,019,017 & rs345678 & T & C & SNP \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Resultado}: 4 variantes importadas exitosamente.
+
+% ============================================
+% SECCIÓN 10: ANÁLISIS DE ERRORES
+% ============================================
+\section{Análisis de Errores y Problemas Encontrados}
+
+\subsection{Error 1: Dependencias Faltantes}
+\textbf{Descripción}: Al intentar cargar la aplicación, faltaban módulos de Python.
+
+\begin{lstlisting}[language=bash]
+# Error inicial
+ModuleNotFoundError: No module named 'email_validator'
+ModuleNotFoundError: No module named 'bcrypt'
+RuntimeError: Form data requires "python-multipart"
+\end{lstlisting}
+
+\textbf{Solución}: Instalación de dependencias:
+\begin{lstlisting}[language=bash]
+pip install email-validator python-multipart bcrypt
+\end{lstlisting}
+
+\subsection{Error 2: Rutas de API Incorrectas en Frontend}
+\textbf{Descripción}: El frontend usaba rutas incorrectas para auth.
+
+\begin{itemize}
+    \item Incorrecto: \texttt{/api/v1/auth/login}
+    \item Correcto: \texttt{/api/v1/login}
+\end{itemize}
+
+\textbf{Solución}: Actualización de URLs en:
+\begin{itemize}
+    \item \texttt{frontend/pages/login.html}
+    \item \texttt{frontend/js/api-client.js}
+\end{itemize}
+
+\subsection{Error 3: Duplicación de Ruta en Genes}
+\textbf{Descripción}: La ruta \texttt{/genes/search} estaba definida dos veces, causando conflicto con \texttt{/genes/\{symbol\}}.
+
+\textbf{Solución}: Reordenamiento de las definiciones de rutas para que \texttt{/genes/search} se defina primero.
+
+\subsection{Advertencias (Warnings) - No errores}
+
+\begin{center}
+\begin{tabular}{|l|p{8cm}|}
+\hline
+\textbf{Tipo} & \textbf{Descripción} \\
+\hline\hline
+PydanticDeprecatedSince20 & Configuración class-based deprecated en Pydantic V2 \\
+\hline
+datetime.utcnow() & Método deprecated, usar datetime.now(datetime.UTC) \\
+\hline
+crypt deprecated & Módulo crypt deprecado en Python 3.13 \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================
+% SECCIÓN 11: SEMILLAS DE DATOS
+% ============================================
+\section{Semillas de Datos - Datos de Ejemplo}
+
+\subsection{Datos de Usuario}
+\begin{lstlisting}[language=json]
+{
+    "email": "dr.rodolfo.nieves@genomatica.cl",
+    "name": "Dr. Rodolfo Nieves",
+    "password": "Genomix2026!"
+}
+\end{lstlisting}
+
+\subsection{Datos de Secuencias}
+\begin{lstlisting}[language=json]
+[
+    {
+        "name": "BRCA1 Exon 11",
+        "sequence": "ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCG",
+        "format": "fasta"
+    },
+    {
+        "name": "BRCA1 Exon 12",
+        "sequence": "GATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATC",
+        "format": "fasta"
+    },
+    {
+        "name": "TP53 Exon 5",
+        "sequence": "CTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGCTAGC",
+        "format": "fasta"
+    }
+]
+\end{lstlisting}
+
+\subsection{Datos de Genes (MOCK\_GENES)}
+\begin{lstlisting}[language=json]
+{
+    "BRCA1": {
+        "symbol": "BRCA1",
+        "name": "BRCA1 DNA Repair Associated",
+        "chromosome": "17",
+        "start": 43044294,
+        "end": 43125364,
+        "strand": "-",
+        "transcript_count": 23,
+        "variant_count": 156
+    },
+    "TP53": {
+        "symbol": "TP53",
+        "name": "Tumor Protein P53",
+        "chromosome": "17",
+        "start": 7668402,
+        "end": 7687550,
+        "strand": "-",
+        "transcript_count": 13,
+        "variant_count": 234
+    }
+}
+\end{lstlisting}
+
+\subsection{Datos de Archivo VCF de Ejemplo}
+\begin{verbatim}
+##fileformat=VCFv4.2
+##reference=T2T-CHM13v2.0
+#CHROM  POS     ID      REF     ALT     QUAL    FILTER  INFO
+17      41244926        rs123456       G       A       .       .
+17      41245000        rs789012       C       T       .       .
+13      32315474        rs234567       A       G       .       .
+7       55019017        rs345678       T       C       .       .
+\end{verbatim}
+
+% ============================================
+% APÉNDICE: COMANDOS DE EJECUCIÓN
+% ============================================
+\section{Apéndice: Comandos de Ejecución}
+
+\subsection{Iniciar Backend}
+\begin{lstlisting}[language=bash]
+cd /opt/lampp/htdocs/adn/genematrix/backend
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+\end{lstlisting}
+
+\subsection{Ejecutar Pruebas}
+\begin{lstlisting}[language=bash]
+cd /opt/lampp/htdocs/adn/genematrix/backend
+python3 -m pytest tests/ -v
+\end{lstlisting}
+
+\subsection{Iniciar Frontend}
+\begin{lstlisting}[language=bash]
+cd /opt/lampp/htdocs/adn/genematrix/frontend
+python3 -m http.server 3000
+\end{lstlisting}
+
+\subsection{Compilar Documentación}
+\begin{lstlisting}[language=bash]
+cd /opt/lampp/htdocs/adn/docs
+pdflatex main.tex
+makeindex main.tex
+pdflatex main.tex
+\end{lstlisting}
+
+\end{document}

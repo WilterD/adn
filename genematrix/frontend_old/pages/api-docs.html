@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - GeneMatrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>tailwind.config = { theme: { extend: { colors: { 'bg-primary': '#0A0E14', 'bg-secondary': '#151B26', 'bg-tertiary': '#1E2530', 'surface': '#252D3A', 'border': '#2F3A4A', 'text-primary': '#E8ECF1', 'text-secondary': '#8B97A8', 'text-muted': '#5C6773', 'accent-green': '#00D9A5', 'accent-blue': '#3B82F6', 'accent-purple': '#A855F7', 'accent-amber': '#F59E0B', 'accent-red': '#EF4444', 'accent-cyan': '#06B6D4', }, fontFamily: { heading: ['JetBrains Mono', 'Fira Code', 'monospace'], body: ['Inter', '-apple-system', 'sans-serif'], mono: ['IBM Plex Mono', 'monospace'], } } } }</script>
+</head>
+<body class="bg-bg-primary text-text-primary font-body antialiased">
+    <div id="app" class="min-h-screen flex flex-col">
+        <nav class="nav-container">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <a href="../index.html" class="flex items-center space-x-2">
+                            <svg class="w-8 h-8 text-accent-green" viewBox="0 0 32 32" fill="none">
+                                <path d="M16 2L4 8v16l12 6 12-6V8L16 2z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 2v28M4 8l12 6 12-6" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="16" cy="16" r="4" fill="currentColor"/>
+                            </svg>
+                            <span class="font-heading text-xl font-semibold">GeneMatrix</span>
+                        </a>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="font-mono text-sm text-accent-green">v1.0.0</span>
+                        <a href="../index.html" class="text-sm text-text-secondary hover:text-text-primary">Back to App</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-heading font-semibold mb-2">API Documentation</h1>
+                    <p class="text-text-secondary">REST API for GeneMatrix Genomic Analysis Platform</p>
+                </div>
+
+                <div class="card mb-8">
+                    <div class="card-header">
+                        <h2 class="font-heading font-semibold">Base URL</h2>
+                    </div>
+                    <div class="card-body">
+                        <code class="bg-bg-tertiary px-4 py-2 rounded font-mono text-accent-cyan">http://localhost:8000/api/v1</code>
+                    </div>
+                </div>
+
+                <div class="card mb-8">
+                    <div class="card-header">
+                        <h2 class="font-heading font-semibold">Authentication</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-text-secondary mb-4">All API endpoints require JWT Bearer token authentication.</p>
+                        <div class="bg-bg-tertiary p-4 rounded-lg font-mono text-sm">
+                            Authorization: Bearer &lt;your-token&gt;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-green">POST</span>
+                                <code class="font-mono">/register</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Register a new user account.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Request Body</div>
+                                <pre class="font-mono text-sm text-accent-amber">{
+  "email": "user@example.com",
+  "password": "securepassword",
+  "name": "John Doe"
+}</pre>
+                            </div>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50 mt-4">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "id": "uuid",
+  "email": "user@example.com",
+  "name": "John Doe",
+  "created_at": "2026-05-02T00:00:00Z"
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-green">POST</span>
+                                <code class="font-mono">/login</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Authenticate and receive JWT token.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Request Body</div>
+                                <pre class="font-mono text-sm text-accent-amber">{
+  "email": "user@example.com",
+  "password": "securepassword"
+}</pre>
+                            </div>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50 mt-4">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "access_token": "eyJ...",
+  "refresh_token": "eyJ...",
+  "token_type": "bearer"
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-blue">GET</span>
+                                <code class="font-mono">/sequences/{id}</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Retrieve a sequence by ID.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "id": "uuid",
+  "name": "sequence1",
+  "type": "DNA",
+  "sequence": "ATCGATCG...",
+  "length": 1000,
+  "created_at": "2026-05-02T00:00:00Z"
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-green">POST</span>
+                                <code class="font-mono">/sequences/compare</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Compare two sequences using Spectral Analysis.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Request Body</div>
+                                <pre class="font-mono text-sm text-accent-amber">{
+  "sequence1": "ATCGATCG...",
+  "sequence2": "ATCGATTG...",
+  "params": {
+    "dimension": 256,
+    "triad": [37, 41, 43],
+    "tolerance": 1e-9,
+    "max_iterations": 100,
+    "top_k": 10
+  }
+}</pre>
+                            </div>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50 mt-4">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "similarity_score": 0.9523,
+  "converged": true,
+  "iterations": 47,
+  "metrics1": {
+    "lambda_max": 245.67,
+    "lambda_min": 0.001,
+    "spectral_entropy": 3.245,
+    "spectral_dispersion": 12.45,
+    "top_eigenvalues": [245.67, 123.45, ...]
+  },
+  "metrics2": { ... },
+  "divergent_regions": ["position 15: A→T", ...]
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-green">POST</span>
+                                <code class="font-mono">/analyses</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Create and run a new genomic analysis.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Request Body</div>
+                                <pre class="font-mono text-sm text-accent-amber">{
+  "name": "My Analysis",
+  "reference": "T2T-CHM13v2.0",
+  "type": "variant",
+  "sequence_ids": ["uuid1", "uuid2"],
+  "annotation_options": {
+    "gene_annotation": true,
+    "protein_impact": true,
+    "conservation": true,
+    "pathway_enrichment": false
+  }
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-blue">GET</span>
+                                <code class="font-mono">/variants/{analysis_id}</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Get all variants for an analysis.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "variants": [
+    {
+      "id": "rs123456",
+      "chromosome": "chr17",
+      "position": 41244926,
+      "ref": "G",
+      "alt": "A",
+      "type": "SNV",
+      "gene": "BRCA1",
+      "impact": "high",
+      "consequence": "missense_variant"
+    }
+  ],
+  "total": 1523,
+  "page": 1,
+  "page_size": 50
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-blue">GET</span>
+                                <code class="font-mono">/genes/{symbol}</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Get gene information.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "symbol": "BRCA1",
+  "name": "BRCA1 DNA Repair Associated",
+  "chromosome": "17",
+  "start": 43044294,
+  "end": 43125364,
+  "strand": "-",
+  "transcript_count": 23,
+  "variant_count": 156
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-purple">POST</span>
+                                <code class="font-mono">/enrichment/pathways</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Perform pathway enrichment analysis.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Request Body</div>
+                                <pre class="font-mono text-sm text-accent-amber">{
+  "gene_list": ["BRCA1", "TP53", "EGFR", "MYC"],
+  "database": "KEGG",
+  "p_value_threshold": 0.05
+}</pre>
+                            </div>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50 mt-4">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "pathways": [
+    {
+      "id": "hsa05200",
+      "name": "Pathways in cancer",
+      "genes": ["BRCA1", "TP53", "EGFR", "MYC"],
+      "p_value": 0.0012,
+      "adjusted_p_value": 0.023
+    }
+  ]
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-green">POST</span>
+                                <code class="font-mono">/hypotheses/generate</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Generate scientific hypotheses from analysis results.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Response</div>
+                                <pre class="font-mono text-sm text-accent-green">{
+  "hypotheses": [
+    {
+      "id": "uuid",
+      "type": "cancer",
+      "title": "BRCA1 mutation may increase cancer susceptibility",
+      "description": "Based on the detected variants...",
+      "confidence": 0.85,
+      "variants": ["rs123456", "rs789012"],
+      "evidence": [...],
+      "created_at": "2026-05-02T00:00:00Z"
+    }
+  ]
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center space-x-3">
+                                <span class="badge badge-blue">GET</span>
+                                <code class="font-mono">/external/genbank/{accession}</code>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-text-secondary mb-4">Fetch sequence data from NCBI GenBank.</p>
+                            <div class="bg-bg-primary p-4 rounded-xl border border-border/50">
+                                <div class="text-xs text-text-muted mb-2">Example</div>
+                                <pre class="font-mono text-sm">GET /external/genbank/NC_000001.11</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-bg-secondary border-t-2 border-border/50 py-6 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-sm text-text-muted">
+                <span class="font-heading">GeneMatrix v1.0</span>
+                <a href="../index.html" class="text-accent-green hover:underline">Back to Dashboard</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

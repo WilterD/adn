@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hypotheses - GeneMatrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>tailwind.config = { theme: { extend: { colors: { 'bg-primary': '#0A0E14', 'bg-secondary': '#151B26', 'bg-tertiary': '#1E2530', 'surface': '#252D3A', 'border': '#2F3A4A', 'text-primary': '#E8ECF1', 'text-secondary': '#8B97A8', 'text-muted': '#5C6773', 'accent-green': '#00D9A5', 'accent-blue': '#3B82F6', 'accent-purple': '#A855F7', 'accent-amber': '#F59E0B', 'accent-red': '#EF4444', 'accent-cyan': '#06B6D4', }, fontFamily: { heading: ['JetBrains Mono', 'Fira Code', 'monospace'], body: ['Inter', '-apple-system', 'sans-serif'], mono: ['IBM Plex Mono', 'monospace'], } } } }</script>
+</head>
+<body class="bg-bg-primary text-text-primary font-body antialiased">
+    <div id="app" class="min-h-screen flex flex-col">
+        <nav class="nav-container">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <a href="../index.html" class="flex items-center space-x-2">
+                            <svg class="w-8 h-8 text-accent-green" viewBox="0 0 32 32" fill="none">
+                                <path d="M16 2L4 8v16l12 6 12-6V8L16 2z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 2v28M4 8l12 6 12-6" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="16" cy="16" r="4" fill="currentColor"/>
+                            </svg>
+                            <span class="font-heading text-xl font-semibold">GeneMatrix</span>
+                        </a>
+                        <div class="hidden md:flex space-x-1">
+                            <a href="../index.html" class="nav-link">Dashboard</a>
+                            <a href="analysis.html" class="nav-link">Analysis</a>
+                            <a href="compare.html" class="nav-link">Compare</a>
+                            <a href="variants.html" class="nav-link">Variants</a>
+                            <a href="genes.html" class="nav-link">Genes</a>
+                            <a href="hypotheses.html" class="nav-link active">Hypotheses</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="text-3xl font-heading font-semibold mb-2">Generated Hypotheses</h1>
+                        <p class="text-text-secondary">AI-generated scientific hypotheses based on variant analysis</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <select id="hypothesisType" class="form-select">
+                            <option value="">All Types</option>
+                            <option value="rare-disease">Rare Disease</option>
+                            <option value="cancer">Cancer</option>
+                            <option value="pharmacogenomics">Pharmacogenomics</option>
+                            <option value="biomarker">Biomarker</option>
+                        </select>
+                        <button onclick="generateNewHypotheses()" class="btn-primary">
+                            <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                            </svg>
+                            Generate New
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-accent-green/10">
+                                <svg class="w-6 h-6 text-accent-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-heading font-semibold mb-1" id="totalHypotheses">0</div>
+                        <div class="text-sm text-text-secondary">Total Hypotheses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-accent-purple/10">
+                                <svg class="w-6 h-6 text-accent-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-heading font-semibold mb-1" id="highConfidence">0</div>
+                        <div class="text-sm text-text-secondary">High Confidence</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 rounded-lg bg-accent-amber/10">
+                                <svg class="w-6 h-6 text-accent-amber" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-heading font-semibold mb-1" id="recentHypotheses">0</div>
+                        <div class="text-sm text-text-secondary">Last 24 Hours</div>
+                    </div>
+                </div>
+
+                <div id="hypothesesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="col-span-full text-center py-12 text-text-muted">
+                        <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                        <p class="text-lg">No hypotheses generated yet</p>
+                        <p class="text-sm mt-2">Run an analysis to generate scientific hypotheses</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-bg-secondary border-t border-border py-4 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-sm text-text-muted">
+                <span>GeneMatrix v1.0</span>
+                <span>Spectral Analysis Platform</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function loadHypotheses() {
+            try {
+                const token = localStorage.getItem('gm_token');
+                const response = await fetch('/api/v1/hypotheses', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                renderHypotheses(data.hypotheses || data);
+            } catch (error) {
+                console.error('Failed to load hypotheses:', error);
+            }
+        }
+
+        function renderHypotheses(hypotheses) {
+            const grid = document.getElementById('hypothesesGrid');
+            if (!hypotheses || hypotheses.length === 0) {
+                grid.innerHTML = '<p class="text-center text-text-muted py-8">No hypotheses found. Run an analysis first.</p>';
+                return;
+            }
+
+            document.getElementById('totalHypotheses').textContent = hypotheses.length;
+            document.getElementById('highConfidence').textContent = hypotheses.filter(h => h.confidence > 0.7).length;
+            document.getElementById('recentHypotheses').textContent = hypotheses.filter(h => {
+                const diff = Date.now() - new Date(h.created_at).getTime();
+                return diff < 24 * 60 * 60 * 1000;
+            }).length;
+
+            const colors = {
+                'rare-disease': 'purple', 'cancer': 'red', 'pharmacogenomics': 'amber', 'biomarker': 'cyan'
+            };
+
+            grid.innerHTML = hypotheses.map(h => `
+                <div class="card hover:border-accent-${colors[h.type] || 'green'}/50 transition-all duration-200">
+                    <div class="card-body">
+                        <div class="flex items-start justify-between mb-4">
+                            <span class="badge badge-${colors[h.type] || 'green'}">${h.type.replace('-', ' ')}</span>
+                            <div class="flex items-center space-x-1">
+                                <div class="w-16 h-2 bg-bg-tertiary rounded-full overflow-hidden">
+                                    <div class="h-full bg-accent-${h.confidence > 0.7 ? 'green' : h.confidence > 0.4 ? 'amber' : 'red'} rounded-full" style="width: ${h.confidence * 100}%"></div>
+                                </div>
+                                <span class="text-xs font-mono text-text-muted">${(h.confidence * 100).toFixed(0)}%</span>
+                            </div>
+                        </div>
+                        <h3 class="font-heading font-semibold mb-2">${h.title}</h3>
+                        <p class="text-sm text-text-secondary mb-4">${h.description}</p>
+                        <div class="space-y-2 mb-4">
+                            <div class="text-xs text-text-muted">Associated Variants</div>
+                            <div class="flex flex-wrap gap-1">
+                                ${(h.variants || []).map(v => `<span class="px-2 py-1 text-xs font-mono bg-bg-tertiary rounded">${v}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-border">
+                            <div class="text-xs text-text-muted">${new Date(h.created_at).toLocaleDateString()}</div>
+                            <div class="flex space-x-2">
+                                <button onclick="exportHypothesis('${h.id}')" class="text-text-muted hover:text-accent-green">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                </button>
+                                <button onclick="viewHypothesisDetail('${h.id}')" class="text-text-muted hover:text-accent-blue">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function generateNewHypotheses() {
+            try {
+                const response = await fetch('/api/v1/hypotheses/generate', { method: 'POST' });
+                const data = await response.json();
+                loadHypotheses();
+            } catch (error) {
+                console.error('Failed to generate hypotheses:', error);
+            }
+        }
+
+        function exportHypothesis(id) { console.log('Export:', id); }
+        function viewHypothesisDetail(id) { console.log('View:', id); }
+
+        loadHypotheses();
+    </script>
+</body>
+</html>

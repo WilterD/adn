@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genes - GeneMatrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>tailwind.config = { theme: { extend: { colors: { 'bg-primary': '#0A0E14', 'bg-secondary': '#151B26', 'bg-tertiary': '#1E2530', 'surface': '#252D3A', 'border': '#2F3A4A', 'text-primary': '#E8ECF1', 'text-secondary': '#8B97A8', 'text-muted': '#5C6773', 'accent-green': '#00D9A5', 'accent-blue': '#3B82F6', 'accent-purple': '#A855F7', 'accent-amber': '#F59E0B', 'accent-red': '#EF4444', 'accent-cyan': '#06B6D4', }, fontFamily: { heading: ['JetBrains Mono', 'Fira Code', 'monospace'], body: ['Inter', '-apple-system', 'sans-serif'], mono: ['IBM Plex Mono', 'monospace'], } } } }</script>
+</head>
+<body class="bg-bg-primary text-text-primary font-body antialiased">
+    <div id="app" class="min-h-screen flex flex-col">
+        <nav class="nav-container">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-4">
+                        <a href="../index.html" class="flex items-center space-x-2">
+                            <svg class="w-8 h-8 text-accent-green" viewBox="0 0 32 32" fill="none">
+                                <path d="M16 2L4 8v16l12 6 12-6V8L16 2z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 2v28M4 8l12 6 12-6" stroke="currentColor" stroke-width="2"/>
+                                <circle cx="16" cy="16" r="4" fill="currentColor"/>
+                            </svg>
+                            <span class="font-heading text-xl font-semibold">GeneMatrix</span>
+                        </a>
+                        <div class="hidden md:flex space-x-1">
+                            <a href="../index.html" class="nav-link">Dashboard</a>
+                            <a href="analysis.html" class="nav-link">Analysis</a>
+                            <a href="compare.html" class="nav-link">Compare</a>
+                            <a href="variants.html" class="nav-link">Variants</a>
+                            <a href="genes.html" class="nav-link active">Genes</a>
+                            <a href="hypotheses.html" class="nav-link">Hypotheses</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-heading font-semibold mb-2">Gene Database</h1>
+                    <p class="text-text-secondary">Explore gene information from T2T-CHM13v2.0 reference</p>
+                </div>
+
+                <div class="card mb-6">
+                    <div class="card-body">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="form-label">Search Gene</label>
+                                <div class="relative">
+                                    <input type="text" id="geneSearch" placeholder="Enter gene symbol (e.g., BRCA1, TP53, EGFR)..." class="form-input pl-10">
+                                    <svg class="w-5 h-5 text-text-muted absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label">Category</label>
+                                <select id="geneCategory" class="form-select">
+                                    <option value="">All Categories</option>
+                                    <option value="protein-coding">Protein Coding</option>
+                                    <option value="lncRNA">Long Non-Coding RNA</option>
+                                    <option value="pseudogene">Pseudogene</option>
+                                    <option value="snRNA">Small Nuclear RNA</option>
+                                    <option value="miRNA">MicroRNA</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="card">
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Symbol</th>
+                                            <th>Name</th>
+                                            <th>Chr</th>
+                                            <th>Start</th>
+                                            <th>End</th>
+                                            <th>Strand</th>
+                                            <th>Variants</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="genesTableBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-8 text-text-muted">
+                                                <p>Enter a gene symbol to search</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card mb-6" id="geneDetailCard" style="display: none;">
+                            <div class="card-header">
+                                <h3 class="font-heading font-semibold" id="detailGeneSymbol">--</h3>
+                            </div>
+                            <div class="card-body space-y-4">
+                                <div>
+                                    <div class="text-xs text-text-muted mb-1">Full Name</div>
+                                    <div id="detailGeneName" class="text-sm">--</div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-bg-tertiary p-3 rounded-lg text-center">
+                                        <div class="text-lg font-heading font-semibold text-accent-green" id="detailGeneTranscripts">--</div>
+                                        <div class="text-xs text-text-muted">Transcripts</div>
+                                    </div>
+                                    <div class="bg-bg-tertiary p-3 rounded-lg text-center">
+                                        <div class="text-lg font-heading font-semibold text-accent-purple" id="detailGeneVariants">--</div>
+                                        <div class="text-xs text-text-muted">Variants</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-text-muted mb-1">Location</div>
+                                    <div class="font-mono text-sm" id="detailGeneLocation">--</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-text-muted mb-1">External IDs</div>
+                                    <div class="flex flex-wrap gap-2 mt-1">
+                                        <a href="#" id="linkNCBI" target="_blank" class="badge badge-green">NCBI</a>
+                                        <a href="#" id="linkEnsembl" target="_blank" class="badge badge-blue">Ensembl</a>
+                                        <a href="#" id="linkUniProt" target="_blank" class="badge badge-purple">UniProt</a>
+                                        <a href="#" id="linkOMIM" target="_blank" class="badge badge-amber">OMIM</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="font-heading font-semibold">Top Genes with Variants</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="topGenesList" class="space-y-2">
+                                    <div class="text-center py-4 text-text-muted text-sm">No data yet</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-bg-secondary border-t border-border py-4 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center text-sm text-text-muted">
+                <span>GeneMatrix v1.0</span>
+                <span>Spectral Analysis Platform</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const geneSymbol = urlParams.get('symbol');
+        if (geneSymbol) {
+            document.getElementById('geneSearch').value = geneSymbol;
+            searchGene();
+        }
+
+        document.getElementById('geneSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchGene();
+        });
+
+        async function searchGene() {
+            const symbol = document.getElementById('geneSearch').value.trim().toUpperCase();
+            if (!symbol) return;
+
+            try {
+                const token = localStorage.getItem('gm_token');
+                const response = await fetch(`/api/v1/genes/${symbol}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                displayGeneDetail(data);
+                displayGeneVariants(symbol);
+            } catch (error) {
+                console.error('Gene search failed:', error);
+            }
+        }
+
+        function displayGeneDetail(gene) {
+            if (!gene || gene.error) {
+                alert('Gene not found: ' + document.getElementById('geneSearch').value);
+                return;
+            }
+
+            document.getElementById('geneDetailCard').style.display = 'block';
+            document.getElementById('detailGeneSymbol').textContent = gene.symbol;
+            document.getElementById('detailGeneName').textContent = gene.name || '--';
+            document.getElementById('detailGeneTranscripts').textContent = gene.transcript_count || 0;
+            document.getElementById('detailGeneVariants').textContent = gene.variant_count || 0;
+            document.getElementById('detailGeneLocation').textContent = `chr${gene.chromosome}:${gene.start?.toLocaleString()}-${gene.end?.toLocaleString()}`;
+
+            document.getElementById('linkNCBI').href = `https://www.ncbi.nlm.nih.gov/gene/?term=${gene.symbol}`;
+            document.getElementById('linkEnsembl').href = `https://www.ensembl.org/Human/Search/Results?q=${gene.symbol}`;
+            document.getElementById('linkUniProt').href = `https://www.uniprot.org/uniprotkb?query=${gene.symbol}`;
+            document.getElementById('linkOMIM').href = `https://www.omim.org/search?search=${gene.symbol}`;
+        }
+
+        async function displayGeneVariants(symbol) {
+            try {
+                const token = localStorage.getItem('gm_token');
+                const response = await fetch(`/api/v1/genes/${symbol}/variants`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                const variants = data.variants || [];
+
+                const tbody = document.getElementById('genesTableBody');
+                if (variants.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-text-muted">No variants found for ${symbol}</td></tr>`;
+                } else {
+                    tbody.innerHTML = variants.map(v => `
+                        <tr class="hover:bg-surface/50 cursor-pointer" onclick="showVariantDetail('${v.id}')">
+                            <td class="font-mono font-semibold text-accent-blue">${v.chromosome}</td>
+                            <td class="font-mono">${v.position.toLocaleString()}</td>
+                            <td class="font-mono text-accent-green">${v.ref}</td>
+                            <td class="font-mono text-accent-red">${v.alt}</td>
+                            <td><span class="badge badge-purple">${v.type}</span></td>
+                            <td><span class="impact-${v.impact} capitalize">${v.impact}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load variants:', error);
+            }
+        }
+    </script>
+</body>
+</html>

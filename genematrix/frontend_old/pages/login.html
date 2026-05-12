@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - GeneMatrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bg-primary': '#0A0E14', 'bg-secondary': '#151B26', 'bg-tertiary': '#1E2530',
+                        'surface': '#252D3A', 'border': '#2F3A4A', 'text-primary': '#E8ECF1',
+                        'text-secondary': '#8B97A8', 'text-muted': '#5C6773',
+                        'accent-green': '#00D9A5', 'accent-blue': '#3B82F6', 'accent-purple': '#A855F7',
+                        'accent-amber': '#F59E0B', 'accent-red': '#EF4444', 'accent-cyan': '#06B6D4',
+                    },
+                    fontFamily: { heading: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                        body: ['Inter', '-apple-system', 'sans-serif'], mono: ['IBM Plex Mono', 'monospace'], }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-primary text-text-primary font-body antialiased">
+    <div class="min-h-screen flex items-center justify-center">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <svg class="w-16 h-16 mx-auto text-accent-green mb-4" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 2L4 8v16l12 6 12-6V8L16 2z" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 2v28M4 8l12 6 12-6" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="16" cy="16" r="4" fill="currentColor"/>
+                </svg>
+                <h1 class="text-3xl font-heading font-semibold">GeneMatrix</h1>
+                <p class="text-text-secondary mt-2">Advanced Genomic Analysis Platform</p>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-8">
+                    <div class="flex mb-6 border-b border-border">
+                        <button id="loginTab" onclick="showTab('login')" class="flex-1 pb-3 text-center border-b-2 border-accent-green text-accent-green font-medium">Sign In</button>
+                        <button id="registerTab" onclick="showTab('register')" class="flex-1 pb-3 text-center border-b-2 border-transparent text-text-muted hover:text-text-primary">Create Account</button>
+                    </div>
+
+                    <div id="loginForm">
+                        <div class="mb-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="loginEmail" placeholder="your@email.com" class="form-input">
+                        </div>
+                        <div class="mb-6">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="loginPassword" placeholder="••••••••" class="form-input">
+                        </div>
+                        <button onclick="handleLogin()" class="w-full btn-primary py-3">
+                            Sign In
+                        </button>
+                        <div id="loginError" class="hidden mt-4 p-3 bg-accent-red/10 border border-accent-red/30 rounded-lg text-accent-red text-sm"></div>
+                    </div>
+
+                    <div id="registerForm" class="hidden">
+                        <div class="mb-4">
+                            <label class="form-label">Name</label>
+                            <input type="text" id="registerName" placeholder="Your Name" class="form-input">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="registerEmail" placeholder="your@email.com" class="form-input">
+                        </div>
+                        <div class="mb-6">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="registerPassword" placeholder="••••••••" class="form-input">
+                        </div>
+                        <button onclick="handleRegister()" class="w-full btn-primary py-3">
+                            Create Account
+                        </button>
+                        <div id="registerError" class="hidden mt-4 p-3 bg-accent-red/10 border border-accent-red/30 rounded-lg text-accent-red text-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-6 text-sm text-text-muted">
+                <p>Demo credentials: any email/password</p>
+                <a href="../index.html" class="text-accent-blue hover:underline mt-2 inline-block">Continue as Guest</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api-client.js"></script>
+    <script>
+        function showTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+
+            if (tab === 'login') {
+                loginTab.classList.add('border-accent-green', 'text-accent-green');
+                loginTab.classList.remove('border-transparent', 'text-text-muted');
+                registerTab.classList.remove('border-accent-green', 'text-accent-green');
+                registerTab.classList.add('border-transparent', 'text-text-muted');
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                registerTab.classList.add('border-accent-green', 'text-accent-green');
+                registerTab.classList.remove('border-transparent', 'text-text-muted');
+                loginTab.classList.remove('border-accent-green', 'text-accent-green');
+                loginTab.classList.add('border-transparent', 'text-text-muted');
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!email || !password) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/v1/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('gm_token', data.access_token);
+                    localStorage.setItem('gm_user', JSON.stringify(data.user));
+                    window.location.href = '../index.html';
+                } else {
+                    const error = await response.json();
+                    errorDiv.textContent = error.detail || 'Login failed';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Connection error. Please try again.';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const errorDiv = document.getElementById('registerError');
+
+            if (!name || !email || !password) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/v1/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showTab('login');
+                    document.getElementById('loginEmail').value = email;
+                    errorDiv.textContent = 'Account created! Please sign in.';
+                    errorDiv.classList.remove('hidden');
+                    errorDiv.classList.add('bg-accent-green/10', 'border-accent-green/30', 'text-accent-green');
+                    setTimeout(() => {
+                        errorDiv.classList.add('hidden');
+                        errorDiv.classList.remove('bg-accent-green/10', 'border-accent-green/30', 'text-accent-green');
+                    }, 3000);
+                } else {
+                    const error = await response.json();
+                    errorDiv.textContent = error.detail || 'Registration failed';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Connection error. Please try again.';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

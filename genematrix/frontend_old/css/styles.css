@@ -1,0 +1,641 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-bg-primary text-text-primary font-body antialiased;
+    }
+
+    ::selection {
+        @apply bg-accent-green/30 text-text-primary;
+    }
+
+    * {
+        @apply cursor-pointer;
+    }
+}
+
+@layer components {
+    /* ============================================
+       NAVIGATION - Modern Glassmorphism Style
+       ============================================ */
+    .nav-link {
+        @apply px-4 py-2.5 rounded-xl text-sm font-medium text-text-secondary
+               hover:text-accent-green hover:bg-surface/80
+               transition-all duration-300 ease-out
+               border border-transparent hover:border-accent-green/20;
+    }
+
+    .nav-link.active {
+        @apply text-accent-green bg-accent-green/10 border-accent-green/30
+               shadow-[0_0_15px_rgba(0,217,165,0.15)];
+    }
+
+    .nav-link:hover {
+        @apply transform translate-y-[-2px];
+    }
+
+    .nav-container {
+        @apply bg-bg-secondary/80 backdrop-blur-xl border-b border-border/50
+               sticky top-0 z-50 shadow-[0_8px_32px_rgba(0,0,0,0.3)];
+    }
+
+    /* ============================================
+       BUTTONS - Modern Gradient Style
+       ============================================ */
+    .btn-primary {
+        @apply flex items-center justify-center px-6 py-3
+               bg-gradient-to-r from-accent-green to-emerald-400
+               text-bg-primary font-semibold rounded-xl
+               hover:from-emerald-400 hover:to-accent-green
+               shadow-[0_4px_15px_rgba(0,217,165,0.4)]
+               hover:shadow-[0_6px_20px_rgba(0,217,165,0.5)]
+               transition-all duration-300 ease-out
+               focus:outline-none focus:ring-2 focus:ring-accent-green/50 focus:ring-offset-2 focus:ring-offset-bg-primary
+               active:scale-[0.98];
+    }
+
+    .btn-secondary {
+        @apply flex items-center justify-center px-6 py-3
+               bg-surface text-text-primary font-medium rounded-xl
+               border border-border hover:border-accent-blue/50
+               hover:bg-bg-tertiary hover:shadow-[0_4px_15px_rgba(59,130,246,0.2)]
+               transition-all duration-300 ease-out
+               focus:outline-none focus:ring-2 focus:ring-accent-blue/50 focus:ring-offset-2 focus:ring-offset-bg-primary
+               active:scale-[0.98];
+    }
+
+    .btn-danger {
+        @apply flex items-center justify-center px-6 py-3
+               bg-gradient-to-r from-accent-red to-red-500
+               text-white font-semibold rounded-xl
+               hover:from-red-500 hover:to-accent-red
+               shadow-[0_4px_15px_rgba(239,68,68,0.4)]
+               transition-all duration-300 ease-out
+               focus:outline-none focus:ring-2 focus:ring-accent-red/50 focus:ring-offset-2 focus:ring-offset-bg-primary
+               active:scale-[0.98];
+    }
+
+    .btn-ghost {
+        @apply flex items-center justify-center px-4 py-2
+               text-text-secondary font-medium rounded-lg
+               hover:text-accent-green hover:bg-surface/50
+               transition-all duration-200;
+    }
+
+    .btn-icon {
+        @apply flex items-center justify-center w-10 h-10
+               bg-surface text-text-secondary rounded-xl
+               border border-border hover:border-accent-green/50
+               hover:text-accent-green hover:shadow-[0_0_15px_rgba(0,217,165,0.2)]
+               transition-all duration-300;
+    }
+
+    /* ============================================
+       FORM CONTROLS - Modern Glassmorphism
+       ============================================ */
+    .search-input {
+        @apply w-72 bg-bg-tertiary/80 backdrop-blur-sm
+               border-2 border-border rounded-xl pl-12 pr-5 py-3
+               text-sm placeholder-text-muted
+               focus:outline-none focus:border-accent-green focus:ring-4 focus:ring-accent-green/20
+               focus:bg-bg-secondary transition-all duration-300;
+    }
+
+    .search-icon {
+        @apply w-5 h-5 text-text-muted absolute left-4 top-1/2 transform -translate-y-1/2
+               pointer-events-none transition-colors duration-200;
+    }
+
+    .search-input:focus + .search-icon {
+        @apply text-accent-green;
+    }
+
+    .search-dropdown {
+        @apply absolute top-full left-0 right-0 mt-3
+               bg-bg-secondary/95 backdrop-blur-xl border-2 border-border/50 rounded-2xl
+               shadow-[0_20px_50px_rgba(0,0,0,0.5)] max-h-96 overflow-y-auto;
+    }
+
+    .search-result-item {
+        @apply px-5 py-4 hover:bg-accent-green/10 cursor-pointer
+               border-b border-border/30 last:border-b-0
+               transition-all duration-200 hover:translate-x-2;
+    }
+
+    .form-input {
+        @apply w-full border-2 border-border rounded-xl px-5 py-3 text-sm
+               focus:outline-none focus:border-accent-green focus:ring-4 focus:ring-accent-green/20
+               transition-all duration-300;
+        background-color: #1E2530 !important;
+        color: #E8ECF1 !important;
+    }
+
+    .form-input:hover:not(:focus) {
+        border-color: #5C6773;
+    }
+
+    .form-input::placeholder {
+        color: #5C6773;
+        opacity: 0.9;
+    }
+
+    .form-input::-webkit-input-placeholder {
+        color: #5C6773 !important;
+    }
+
+    .form-input::-moz-placeholder {
+        color: #5C6773 !important;
+    }
+
+    .form-label {
+        @apply block text-sm font-semibold text-text-secondary mb-3
+               tracking-wide uppercase text-[10px];
+    }
+
+    .form-select {
+        @apply w-full border-2 border-border rounded-xl px-5 py-3 text-sm
+               cursor-pointer appearance-none
+               focus:outline-none focus:border-accent-green focus:ring-4 focus:ring-accent-green/20
+               transition-all duration-300;
+        background-color: #1E2530 !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%238B97A8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 1rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 3rem;
+        color: #E8ECF1 !important;
+    }
+
+    .form-select:hover:not(:focus) {
+        border-color: #5C6773;
+    }
+
+    .form-select option {
+        background-color: #151B26;
+        color: #E8ECF1;
+    }
+
+    /* ============================================
+       CARDS - Modern Glassmorphism
+       ============================================ */
+    .card {
+        @apply bg-bg-secondary/80 backdrop-blur-xl
+               border-2 border-border/50 rounded-3xl
+               shadow-[0_8px_32px_rgba(0,0,0,0.3)]
+               hover:shadow-[0_12px_48px_rgba(0,0,0,0.4)]
+               transition-all duration-300;
+    }
+
+    .card-header {
+        @apply p-6 border-b-2 border-border/50
+               flex items-center justify-between
+               bg-gradient-to-r from-transparent via-surface/50 to-transparent;
+    }
+
+    .card-body {
+        @apply p-6;
+    }
+
+    /* ============================================
+       STAT CARDS - With glowing effect
+       ============================================ */
+    .stat-card {
+        @apply bg-bg-secondary/80 backdrop-blur-xl
+               border-2 border-border/50 rounded-3xl p-6
+               shadow-[0_8px_32px_rgba(0,0,0,0.3)]
+               hover:border-accent-green/30 hover:shadow-[0_8px_40px_rgba(0,217,165,0.15)]
+               transition-all duration-300 ease-out
+               relative overflow-hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        @apply absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-accent-green via-accent-cyan to-accent-blue;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .stat-card:hover::before {
+        @apply opacity-100;
+    }
+
+    /* ============================================
+       BADGES - Color coded status
+       ============================================ */
+    .badge {
+        @apply inline-flex items-center px-3 py-1.5 text-xs font-bold rounded-xl;
+    }
+
+    .badge-green {
+        @apply bg-accent-green/20 text-accent-green border border-accent-green/30;
+        box-shadow: 0 0 10px rgba(0, 217, 165, 0.2);
+    }
+
+    .badge-blue {
+        @apply bg-accent-blue/20 text-accent-blue border border-accent-blue/30;
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+    }
+
+    .badge-purple {
+        @apply bg-accent-purple/20 text-accent-purple border border-accent-purple/30;
+        box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+    }
+
+    .badge-amber {
+        @apply bg-accent-amber/20 text-accent-amber border border-accent-amber/30;
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+    }
+
+    .badge-red {
+        @apply bg-accent-red/20 text-accent-red border border-accent-red/30;
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+    }
+
+    .badge-cyan {
+        @apply bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/30;
+        box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+    }
+
+    /* ============================================
+       DATA TABLE - Modern styling
+       ============================================ */
+    .data-table {
+        @apply w-full text-sm;
+    }
+
+    .data-table thead {
+        @apply bg-gradient-to-r from-bg-tertiary to-surface text-text-secondary
+               text-xs uppercase tracking-wider font-bold;
+    }
+
+    .data-table th {
+        @apply px-6 py-4 text-left font-bold;
+        @apply border-b-2 border-border/50;
+    }
+
+    .data-table td {
+        @apply px-6 py-4 border-b border-border/30;
+    }
+
+    .data-table tbody tr {
+        @apply transition-all duration-200;
+    }
+
+    .data-table tbody tr:hover {
+        @apply bg-accent-green/5 transform translate-x-1;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+        @apply bg-surface/30;
+    }
+
+    .data-table tbody tr:nth-child(even):hover {
+        @apply bg-accent-green/10;
+    }
+
+    /* ============================================
+       PROGRESS BAR - Gradient animated
+       ============================================ */
+    .progress-bar {
+        @apply h-3 bg-bg-tertiary rounded-full overflow-hidden;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .progress-bar-fill {
+        @apply h-full bg-gradient-to-r from-accent-green via-accent-cyan to-accent-blue
+               rounded-full transition-all duration-700 ease-out
+               relative overflow-hidden;
+    }
+
+    .progress-bar-fill::after {
+        content: '';
+        @apply absolute top-0 left-0 bottom-0 w-full
+               bg-gradient-to-r from-transparent via-white/30 to-transparent;
+        animation: shimmer 2s infinite;
+    }
+
+    /* ============================================
+       MODALS - Glassmorphism overlay
+       ============================================ */
+    .modal-overlay {
+        @apply fixed inset-0 bg-black/60 backdrop-blur-sm z-50;
+    }
+
+    .modal-content {
+        @apply fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2
+               bg-bg-secondary/95 backdrop-blur-xl
+               border-2 border-border/50 rounded-3xl
+               shadow-[0_25px_80px_rgba(0,0,0,0.6)]
+               w-full max-w-lg max-h-[90vh] overflow-auto;
+    }
+
+    /* ============================================
+       TOOLTIPS - Modern floating
+       ============================================ */
+    .tooltip {
+        @apply relative;
+    }
+
+    .tooltip-text {
+        @apply invisible absolute z-50 px-4 py-2 text-xs bg-surface
+               border-2 border-accent-green/30 rounded-xl
+               shadow-[0_10px_30px_rgba(0,0,0,0.4)]
+               -top-12 left-1/2 transform -translate-x-1/2
+               whitespace-nowrap font-medium;
+    }
+
+    .tooltip:hover .tooltip-text {
+        @apply visible animate-fade-in;
+    }
+
+    /* ============================================
+       TABS - Underline style
+       ============================================ */
+    .tab-link {
+        @apply px-6 py-3 text-sm font-semibold text-text-secondary
+               border-b-3 border-transparent
+               hover:text-accent-green hover:border-accent-green/50
+               transition-all duration-300;
+    }
+
+    .tab-link.active {
+        @apply text-accent-green border-accent-green;
+        box-shadow: 0 2px 0 0 theme('colors.accent-green');
+    }
+
+    /* ============================================
+       SEQUENCE VIEWER
+       ============================================ */
+    .sequence-viewer {
+        @apply font-mono text-sm leading-relaxed tracking-wide;
+        background: linear-gradient(135deg, rgba(0,217,165,0.05) 0%, rgba(59,130,246,0.05) 100%);
+    }
+
+    .sequence-a { @apply text-accent-green font-bold; text-shadow: 0 0 8px rgba(0,217,165,0.5); }
+    .sequence-t { @apply text-accent-red font-bold; text-shadow: 0 0 8px rgba(239,68,68,0.5); }
+    .sequence-g { @apply text-accent-amber font-bold; text-shadow: 0 0 8px rgba(245,158,11,0.5); }
+    .sequence-c { @apply text-accent-blue font-bold; text-shadow: 0 0 8px rgba(59,130,246,0.5); }
+    .sequence-n { @apply text-text-muted; }
+
+    /* ============================================
+       VARIANT CARDS
+       ============================================ */
+    .variant-card {
+        @apply bg-bg-tertiary/80 backdrop-blur-sm rounded-2xl p-5
+               border-2 border-border/50
+               hover:border-accent-purple/50 hover:shadow-[0_8px_30px_rgba(168,85,247,0.2)]
+               transition-all duration-300 cursor-pointer;
+    }
+
+    .variant-card:hover {
+        @apply transform scale-[1.02] translate-y-[-4px];
+    }
+
+    /* ============================================
+       IMPACT INDICATORS
+       ============================================ */
+    .impact-high {
+        @apply text-accent-red font-bold;
+        text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    }
+
+    .impact-moderate {
+        @apply text-accent-amber font-bold;
+        text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    .impact-low {
+        @apply text-accent-blue font-bold;
+        text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    }
+
+    .impact-modifier {
+        @apply text-text-muted;
+    }
+
+    /* ============================================
+       SKELETON LOADING
+       ============================================ */
+    .skeleton {
+        @apply animate-pulse bg-gradient-to-r from-bg-tertiary via-surface to-bg-tertiary
+               bg-[length:200%_100%] rounded-xl;
+        animation: shimmer 1.5s ease-in-out infinite;
+    }
+
+    /* ============================================
+       DROPDOWN / SELECT CUSTOM
+       ============================================ */
+    .dropdown {
+        @apply relative inline-block;
+    }
+
+    .dropdown-content {
+        @apply hidden absolute z-50 mt-2 w-full min-w-[200px]
+               bg-bg-secondary/95 backdrop-blur-xl
+               border-2 border-border/50 rounded-2xl
+               shadow-[0_20px_50px_rgba(0,0,0,0.5)]
+               overflow-hidden;
+    }
+
+    .dropdown:hover .dropdown-content {
+        @apply block animate-fade-in;
+    }
+
+    .dropdown-item {
+        @apply px-5 py-3 text-sm hover:bg-accent-green/10
+               cursor-pointer transition-all duration-200
+               border-b border-border/30 last:border-b-0;
+    }
+
+    .dropdown-item:hover {
+        @apply translate-x-2 text-accent-green;
+    }
+
+    /* ============================================
+       TOAST NOTIFICATIONS
+       ============================================ */
+    .toast-success {
+        @apply bg-gradient-to-r from-accent-green/20 to-emerald-500/20
+               border-l-4 border-accent-green
+               backdrop-blur-sm;
+    }
+
+    .toast-error {
+        @apply bg-gradient-to-r from-accent-red/20 to-red-500/20
+               border-l-4 border-accent-red
+               backdrop-blur-sm;
+    }
+
+    .toast-warning {
+        @apply bg-gradient-to-r from-accent-amber/20 to-orange-500/20
+               border-l-4 border-accent-amber
+               backdrop-blur-sm;
+    }
+
+    .toast-info {
+        @apply bg-gradient-to-r from-accent-blue/20 to-blue-500/20
+               border-l-4 border-accent-blue
+               backdrop-blur-sm;
+    }
+}
+
+@layer utilities {
+    .scrollbar-thin {
+        scrollbar-width: thin;
+        scrollbar-color: theme('colors.border') transparent;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, theme('colors.border'), theme('colors.text.muted'));
+        border-radius: 4px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: theme('colors.accent-green');
+    }
+
+    @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px theme('colors.accent-green / 30%'); }
+        50% { box-shadow: 0 0 40px theme('colors.accent-green / 60%'); }
+    }
+
+    @keyframes slide-up {
+        from {
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slide-down {
+        from {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .animate-slide-up {
+        animation: slide-up 0.4s ease-out forwards;
+    }
+
+    .animate-slide-down {
+        animation: slide-down 0.4s ease-out forwards;
+    }
+
+    .animate-fade-in {
+        animation: fade-in 0.3s ease-out forwards;
+    }
+
+    .animate-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    .text-gradient {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-accent-green via-accent-cyan to-accent-blue;
+    }
+
+    .glow-green {
+        box-shadow: 0 0 30px theme('colors.accent-green / 40%');
+    }
+
+    .glow-purple {
+        box-shadow: 0 0 30px theme('colors.accent-purple / 40%');
+    }
+
+    .glow-blue {
+        box-shadow: 0 0 30px theme('colors.accent-blue / 40%');
+    }
+
+    /* Glassmorphism utilities */
+    .glass {
+        @apply bg-white/10 backdrop-blur-xl border border-white/20;
+    }
+
+    .glass-dark {
+        @apply bg-black/20 backdrop-blur-xl border border-white/10;
+    }
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: theme('colors.bg-primary');
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, theme('colors.border'), theme('colors.text.muted'));
+    border-radius: 5px;
+    border: 2px solid theme('colors.bg-primary');
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.accent-green');
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+    @apply outline-none ring-2 ring-accent-green/50 ring-offset-2 ring-offset-bg-primary;
+}
+
+/* Smooth transitions for all interactive elements */
+button, a, input, select, textarea {
+    transition: all 0.2s ease-out;
+}

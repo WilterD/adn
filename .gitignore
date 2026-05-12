@@ -1,0 +1,31 @@
+# Datos NCBI (grandes, se descargan bajo demanda)
+ncbi_dataset/
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+*.whl
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Database
+*.db
+*.sqlite
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
